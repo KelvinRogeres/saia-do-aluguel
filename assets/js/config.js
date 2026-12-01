@@ -18,8 +18,8 @@ window.SDA_CONFIG = {
   TELEFONE_LINK: "tel:+551138973333",
 
   // Política de Privacidade da Engelux (link do aceite no formulário).
-  // A validar com o jurídico / Littiany.
-  POLITICA_URL: "https://www.engelux.com.br",
+  // Link do rodapé do site oficial (conferido em 01/12/2026).
+  POLITICA_URL: "https://www.engelux.com.br/politica-de-privacidade",
 
   SITE_ENGELUX: "https://www.engelux.com.br",
 

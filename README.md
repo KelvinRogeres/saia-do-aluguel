@@ -8,6 +8,8 @@ LP da campanha **Saia do Aluguel** (Engelux), identidade **D · Chaveiro**. O si
 
 ## O que a página faz
 
+0. **Header e footer oficiais da Engelux**, reproduzidos do engelux.com.br (logo, menu com "Quem somos", Área do cliente, telefones, redes e Política de Privacidade), na fonte Montserrat. Links levam para o site oficial. Estilos em `assets/css/engelux.css`.
+
 1. **Hero com formulário em 3 etapas** (o mesmo componente aparece no hero e no modal):
    - **1 · Seu perfil:** renda familiar e aluguel atual.
    - **2 · Seu contato:** nome, WhatsApp e aceite da Política de Privacidade.
@@ -25,7 +27,7 @@ LP da campanha **Saia do Aluguel** (Engelux), identidade **D · Chaveiro**. O si
 |---|---|---|
 | `LEAD_ENDPOINT` | URL que recebe o lead (POST JSON). **Vazio = o lead não é enviado a lugar nenhum**, só vai para o `dataLayer` e para o console. | André |
 | `GTM_ID` | Container do GTM próprio da LP (`GTM-XXXXXXX`). Vazio = GTM não carrega. | Littiany |
-| `POLITICA_URL` | Link da Política de Privacidade no aceite. Hoje aponta para a home da Engelux. | Littiany / jurídico |
+| `POLITICA_URL` | Link da Política de Privacidade no aceite (o mesmo do rodapé do site oficial). | — |
 | `TELEFONE`, `TELEFONE_LINK` | Telefone padrão do site. | — |
 
 > **Antes de rodar mídia:** preencher `LEAD_ENDPOINT`. Sem ele, quem preencher o formulário vê a confirmação, mas o lead não chega ao comercial.
@@ -93,12 +95,12 @@ A página tem `noindex` enquanto estiver neste endereço provisório. Ao ir para
 
 - Foto do hero: Freepik/Magnific id 11072690, licenciada pela conta **Marketing Engelux**.
 - Fotos dos empreendimentos: imagens ilustrativas publicadas no site da Engelux.
-- Fontes (licença OFL, hospedadas no próprio site): Unbounded 900, DM Sans 400/500/700, Caveat 700.
+- Fontes (licença OFL, hospedadas no próprio site): Unbounded 900, DM Sans 400/500/700, Caveat 700 e Montserrat 400/600/700 (header e footer oficiais).
 
 ## A validar
 
 - Endpoint do lead e fila de corretores SWAT da LP (André / Edson / Vânia).
 - Container GTM da LP (Littiany).
-- URL da Política de Privacidade e texto do aceite (jurídico).
+- Texto do aceite (jurídico).
 - Respostas do FAQ sobre parcela e entrada.
 - Quantos imóveis mostrar na etapa 3.

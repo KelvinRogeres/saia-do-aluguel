@@ -288,7 +288,7 @@
   if ("IntersectionObserver" in window) {
     var heroSlot = document.getElementById("form-hero");
     var fim = document.querySelector(".final");
-    new IntersectionObserver(function (es) { heroVisivel = es[0].isIntersecting; atualizaBarra(); }, { threshold: 0 }).observe(heroSlot);
+    new IntersectionObserver(function (es) { var e = es[0]; heroVisivel = e.isIntersecting || e.boundingClientRect.top > 0; atualizaBarra(); }, { threshold: 0 }).observe(heroSlot);
     if (fim) new IntersectionObserver(function (es) { finalVisivel = es[0].isIntersecting; atualizaBarra(); }, { threshold: 0.2 }).observe(fim);
   }
   window.addEventListener("resize", atualizaBarra);
@@ -330,6 +330,23 @@
   });
   document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && chatAberto) fecharChat(); });
   if (location.hash === "#chat") abrirChat("url");
+
+
+  /* ---------- header oficial Engelux ---------- */
+  var sub = document.querySelector(".eg-sub");
+  if (sub) {
+    var sb = sub.querySelector("button");
+    sb.addEventListener("click", function (e) { e.stopPropagation(); var ab = !sub.classList.contains("aberto"); sub.classList.toggle("aberto", ab); sb.setAttribute("aria-expanded", String(ab)); });
+    document.addEventListener("click", function (e) { if (!sub.contains(e.target)) { sub.classList.remove("aberto"); sb.setAttribute("aria-expanded", "false"); } });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && sub.classList.contains("aberto")) { sub.classList.remove("aberto"); sb.setAttribute("aria-expanded", "false"); sb.focus(); } });
+  }
+  var egMenu = document.querySelector(".eg-menu"), egDrawer = document.getElementById("eg-drawer");
+  if (egMenu && egDrawer) {
+    var fecharEg = function () { egDrawer.hidden = true; egMenu.setAttribute("aria-expanded", "false"); document.documentElement.style.overflow = ""; egMenu.focus(); };
+    egMenu.addEventListener("click", function () { egDrawer.hidden = false; egMenu.setAttribute("aria-expanded", "true"); document.documentElement.style.overflow = "hidden"; var f = egDrawer.querySelector("[data-eg-fechar]"); if (f) f.focus(); });
+    egDrawer.querySelector("[data-eg-fechar]").addEventListener("click", fecharEg);
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !egDrawer.hidden) fecharEg(); });
+  }
 
   /* ---------- FAQ ---------- */
   document.querySelectorAll(".faq-item button").forEach(function (b) {

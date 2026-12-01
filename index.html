@@ -17,10 +17,12 @@
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/unbounded-900.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/dmsans-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/montserrat-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/fonts.css">
 <link rel="preload" as="image" href="assets/img/hero-casal-480.jpg">
 <link rel="stylesheet" href="assets/css/site.css">
 <link rel="stylesheet" href="assets/css/chat-embed.css">
+<link rel="stylesheet" href="assets/css/engelux.css">
 <script src="assets/js/config.js"></script>
 </head>
 <body>
@@ -33,12 +35,44 @@
 
 <a class="skip" href="#principal">Pular para o conteúdo</a>
 
+<header class="eg-header">
+  <div class="eg-wrap">
+    <a class="eg-logo" href="https://www.engelux.com.br/" aria-label="Engelux, ir para o site"><svg viewBox="0 0 167 26" fill="none" role="img" aria-label="Engelux"><path d="M33.9307 5.99297H45.7276V7.7954H38.9054V11.8058H45.0607V13.8335H38.9054V18.0872H45.7276V19.9618H33.9307V5.99297ZM96.9526 5.99297H108.749V7.7954H101.954V11.8058H108.11V13.8335H101.954V18.0872H108.749V19.9618H96.9526V5.99297ZM114.652 5.99297H119.672V18.0782H126.449V19.9528H114.652V5.99297ZM51.216 5.99297V19.9618H53.8565V9.60683L63.0039 19.9618H66.0229V5.99297H63.5987V13.2387L57.0468 5.99297H51.216ZM71.7096 13.0134C71.7096 8.9129 76.6753 5.59644 82.8396 5.59644C85.7325 5.59644 88.373 6.30839 90.3557 7.52503V9.8772C90.3557 9.8772 87.1203 7.47997 81.0822 8.04774C76.6843 8.51637 77.198 13.3108 77.198 13.3108C77.0538 18.4567 82.2448 18.655 82.2448 18.655C82.2448 18.655 84.3176 18.8082 85.0836 18.4117C86.3182 18.0152 86.0749 16.6093 86.0749 16.6093V14.4824H82.9567V12.4096H90.9144V18.0963C88.8867 19.5292 86.0208 20.4214 82.8306 20.4214C76.6753 20.4214 71.7006 17.1049 71.7006 13.0314M136.038 5.99297V14.915C136.038 14.915 135.768 18.4027 139.724 18.2765C142.022 18.1233 143.086 16.7715 143.041 14.8609V5.99297H145.591C145.636 8.6155 145.735 13.6353 145.636 15.0682C145.681 15.9604 145.366 18.7992 142.518 19.6914C142.518 19.6914 138.886 20.854 134.876 19.9618C130.649 18.6009 130.919 15.3115 130.919 15.3115V5.99297H136.038ZM150.548 5.99297H156.189L159.253 10.1205L162.786 5.99297H165.183L160.389 11.6526L166.544 19.9618H160.858L157.343 15.2394L153.341 19.9618H150.872L156.234 13.6803L150.548 5.99297Z" fill="#052450"/><path d="M1.81144 0H24.2066C25.2069 0 26.018 0.811092 26.018 1.81144V24.1886C26.018 25.1889 25.2069 26 24.2066 26H1.81144C0.811092 26 0 25.1889 0 24.1886V23.3955H23.9542L17.1681 16.6094H0V15.0773H15.627L9.81421 9.26447H0V7.71439H8.26412L3.14523 2.60451H0V1.81144C0 0.811092 0.811092 0 1.81144 0Z" fill="#AF1E22"/></svg></a>
+    <nav class="eg-nav" aria-label="Site Engelux">
+      <ul>
+        <li><a href="https://www.engelux.com.br/imoveis-a-venda">Imóveis à venda</a></li>
+        <li><a href="https://www.engelux.com.br/simulador">Simulador</a></li>
+        <li class="eg-sub"><button type="button" aria-expanded="false" aria-controls="eg-quem">Quem somos <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5L5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <ul id="eg-quem"><li><a href="https://www.engelux.com.br/a-engelux">A Engelux</a></li><li><a href="https://www.engelux.com.br/portfolio">Portfólio</a></li></ul></li>
+        <li><a href="https://www.engelux.com.br/parcerias">Parcerias</a></li>
+        <li><a href="https://www.engelux.com.br/fale-conosco">Fale conosco</a></li>
+        <li><a href="https://www.engelux.com.br/blog">Blog</a></li>
+      </ul>
+      <a class="eg-cliente" href="https://engelux.multidadosti.com.br/login.php" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="5" r="3" stroke="currentColor" stroke-width="1.6"/><path d="M2.5 14.5c.8-2.8 3-4.2 5.5-4.2s4.7 1.4 5.5 4.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Área do cliente</a>
+    </nav>
+    <button class="eg-menu" type="button" aria-expanded="false" aria-controls="eg-drawer">menu <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  </div>
+</header>
+<div class="eg-drawer" id="eg-drawer" role="dialog" aria-modal="true" aria-label="Menu Engelux" hidden>
+  <div class="eg-drawer-top"><a class="eg-logo" href="https://www.engelux.com.br/" aria-label="Engelux, ir para o site"><svg viewBox="0 0 167 26" fill="none" role="img" aria-label="Engelux"><path d="M33.9307 5.99297H45.7276V7.7954H38.9054V11.8058H45.0607V13.8335H38.9054V18.0872H45.7276V19.9618H33.9307V5.99297ZM96.9526 5.99297H108.749V7.7954H101.954V11.8058H108.11V13.8335H101.954V18.0872H108.749V19.9618H96.9526V5.99297ZM114.652 5.99297H119.672V18.0782H126.449V19.9528H114.652V5.99297ZM51.216 5.99297V19.9618H53.8565V9.60683L63.0039 19.9618H66.0229V5.99297H63.5987V13.2387L57.0468 5.99297H51.216ZM71.7096 13.0134C71.7096 8.9129 76.6753 5.59644 82.8396 5.59644C85.7325 5.59644 88.373 6.30839 90.3557 7.52503V9.8772C90.3557 9.8772 87.1203 7.47997 81.0822 8.04774C76.6843 8.51637 77.198 13.3108 77.198 13.3108C77.0538 18.4567 82.2448 18.655 82.2448 18.655C82.2448 18.655 84.3176 18.8082 85.0836 18.4117C86.3182 18.0152 86.0749 16.6093 86.0749 16.6093V14.4824H82.9567V12.4096H90.9144V18.0963C88.8867 19.5292 86.0208 20.4214 82.8306 20.4214C76.6753 20.4214 71.7006 17.1049 71.7006 13.0314M136.038 5.99297V14.915C136.038 14.915 135.768 18.4027 139.724 18.2765C142.022 18.1233 143.086 16.7715 143.041 14.8609V5.99297H145.591C145.636 8.6155 145.735 13.6353 145.636 15.0682C145.681 15.9604 145.366 18.7992 142.518 19.6914C142.518 19.6914 138.886 20.854 134.876 19.9618C130.649 18.6009 130.919 15.3115 130.919 15.3115V5.99297H136.038ZM150.548 5.99297H156.189L159.253 10.1205L162.786 5.99297H165.183L160.389 11.6526L166.544 19.9618H160.858L157.343 15.2394L153.341 19.9618H150.872L156.234 13.6803L150.548 5.99297Z" fill="#052450"/><path d="M1.81144 0H24.2066C25.2069 0 26.018 0.811092 26.018 1.81144V24.1886C26.018 25.1889 25.2069 26 24.2066 26H1.81144C0.811092 26 0 25.1889 0 24.1886V23.3955H23.9542L17.1681 16.6094H0V15.0773H15.627L9.81421 9.26447H0V7.71439H8.26412L3.14523 2.60451H0V1.81144C0 0.811092 0.811092 0 1.81144 0Z" fill="#AF1E22"/></svg></a><button type="button" data-eg-fechar>fechar <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5L15 15M15 5L5 15" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
+  <ul>
+    <li><a href="https://www.engelux.com.br/imoveis-a-venda">Imóveis à venda</a></li>
+    <li><a href="https://www.engelux.com.br/simulador">Simulador</a></li>
+    <li><a href="https://www.engelux.com.br/a-engelux">Quem somos</a></li>
+    <li class="sub"><a href="https://www.engelux.com.br/a-engelux">A Engelux</a></li>
+    <li class="sub"><a href="https://www.engelux.com.br/portfolio">Portfólio</a></li>
+    <li><a href="https://www.engelux.com.br/parcerias">Parcerias</a></li>
+    <li><a href="https://www.engelux.com.br/fale-conosco">Fale conosco</a></li>
+    <li><a href="https://www.engelux.com.br/blog">Blog</a></li>
+  </ul>
+  <a class="eg-cliente" href="https://engelux.multidadosti.com.br/login.php" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="5" r="3" stroke="currentColor" stroke-width="1.6"/><path d="M2.5 14.5c.8-2.8 3-4.2 5.5-4.2s4.7 1.4 5.5 4.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Área do cliente</a>
+</div>
+
 <header class="nav" id="topo">
   <div class="wrap nav-in">
     <a class="logo" href="#topo" aria-label="Saia do Aluguel, início">
       <span class="logo-tag" aria-hidden="true"><i class="logo-hole"></i><span class="logo-l1">SAIA DO</span><span class="logo-l2">ALUGUEL</span><span class="logo-l3">meu apê</span></span>
     </a>
-    <div class="assina" aria-label="Uma campanha Engelux"><small>uma campanha</small><b>ENGELUX</b></div>
     <nav class="nav-links" aria-label="Seções">
       <a href="#aluguel-no-ano">Seu aluguel no ano</a>
       <a href="#duvidas">Dúvidas</a>
@@ -162,28 +196,34 @@
   </section>
 </main>
 
-<footer class="rodape">
-  <div class="wrap rod-in">
-    <a class="logo" href="#topo" aria-label="Saia do Aluguel, voltar ao topo">
-      <span class="logo-tag" aria-hidden="true"><i class="logo-hole"></i><span class="logo-l1">SAIA DO</span><span class="logo-l2">ALUGUEL</span><span class="logo-l3">meu apê</span></span>
-    </a>
-    <div class="rod-col">
-      <h2>A CAMPANHA</h2>
-      <a href="#aluguel-no-ano">Seu aluguel no ano</a>
-      <a href="#duvidas">Dúvidas</a>
-      <a href="chat/" data-chat>Descubra em 6 perguntas</a>
+<div class="legal-camp"><div class="wrap"><p>Saia do Aluguel · simulação de referência, sujeita a análise de crédito, condições comerciais e disponibilidade. Imagens meramente ilustrativas.</p></div></div>
+<footer class="eg-footer">
+  <div class="eg-wrap">
+    <div class="eg-f-top">
+      <div>
+        <a class="eg-f-marca" href="https://www.engelux.com.br/" aria-label="Engelux, ir para o site"><svg viewBox="0 0 206 33" fill="none" role="img" aria-label="Engelux"><path d="M41.9692 7.41235H56.5609V9.64179H48.1225V14.6023H55.736V17.1104H48.1225V22.3719H56.5609V24.6905H41.9692V7.41235ZM119.922 7.41235H134.513V9.64179H126.108V14.6023H133.722V17.1104H126.108V22.3719H134.513V24.6905H119.922V7.41235ZM141.815 7.41235H148.024V22.3607H156.406V24.6793H141.815V7.41235ZM63.3495 7.41235V24.6905H66.6157V11.8824L77.9301 24.6905H81.6644V7.41235H78.6658V16.3747L70.5618 7.41235H63.3495ZM88.6982 16.096C88.6982 11.024 94.8403 6.92188 102.465 6.92188C106.043 6.92188 109.309 7.8025 111.762 9.30737V12.2168C111.762 12.2168 107.76 9.25164 100.291 9.95391C94.8515 10.5336 95.4869 16.4639 95.4869 16.4639C95.3085 22.8289 101.729 23.0741 101.729 23.0741C101.729 23.0741 104.293 23.2636 105.241 22.7732C106.768 22.2827 106.467 20.5437 106.467 20.5437V17.913H102.61V15.3491H112.453V22.383C109.945 24.1554 106.4 25.259 102.454 25.259C94.8403 25.259 88.6871 21.1568 88.6871 16.1183M168.267 7.41235V18.4481C168.267 18.4481 167.932 22.762 172.826 22.606C175.669 22.4165 176.984 20.7444 176.928 18.3812V7.41235H180.083C180.139 10.6562 180.261 16.8652 180.139 18.6376C180.194 19.7411 179.804 23.2525 176.282 24.3561C176.282 24.3561 171.789 25.7941 166.829 24.6905C161.601 23.0073 161.935 18.9385 161.935 18.9385V7.41235H168.267ZM186.214 7.41235H193.192L196.982 12.5178L201.352 7.41235H204.317L198.387 14.4128L206 24.6905H198.966L194.619 18.8494L189.669 24.6905H186.615L193.248 16.9209L186.214 7.41235Z" fill="white"/><path d="M2.24058 0H29.9413C31.1787 0 32.1819 1.00325 32.1819 2.24058V29.919C32.1819 31.1564 31.1787 32.1596 29.9413 32.1596H2.24058C1.00325 32.1596 0 31.1564 0 29.919V28.9381H29.6292L21.2354 20.5443H0V18.6492H19.3292L12.1393 11.4593H0V9.54199H10.222L3.89037 3.22154H0V2.24058C0 1.00325 1.00325 0 2.24058 0Z" fill="#AE1022"/></svg></a>
+        <div class="eg-f-fones">
+          <p>Atendimento ao cliente:<br><a href="tel:+551138973337">(11) 3897-3337</a></p>
+          <p>Fale com a Engelux:<br><a href="tel:+551138973333">(11) 3897-3333</a></p>
+        </div>
+        <div class="eg-f-redes"><a href="https://www.instagram.com/engeluxconstrutora/" target="_blank" rel="noopener" aria-label="Instagram da Engelux"><svg viewBox="0 0 448 512" fill="currentColor" aria-hidden="true"><path d="M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z"/></svg></a><a href="https://www.facebook.com/engeluxoficial/" target="_blank" rel="noopener" aria-label="Facebook da Engelux"><svg viewBox="0 0 512 512" fill="currentColor" aria-hidden="true"><path d="M512 256C512 114.6 397.4 0 256 0S0 114.6 0 256C0 376 82.7 476.8 194.2 504.5V334.2H141.4V256h52.8V222.3c0-87.1 39.4-127.5 125-127.5c16.2 0 44.2 3.2 55.7 6.4V172c-6-.6-16.5-1-29.6-1c-42 0-58.2 15.9-58.2 57.2V256h83.6l-14.4 78.2H287V510.1C413.8 494.8 512 386.9 512 256h0z"/></svg></a><a href="https://www.youtube.com/c/EngeluxConstrutora" target="_blank" rel="noopener" aria-label="YouTube da Engelux"><svg viewBox="0 0 576 512" fill="currentColor" aria-hidden="true"><path d="M549.655 124.083c-6.281-23.65-24.787-42.276-48.284-48.597C458.781 64 288 64 288 64S117.22 64 74.629 75.486c-23.497 6.322-42.003 24.947-48.284 48.597-11.412 42.867-11.412 132.305-11.412 132.305s0 89.438 11.412 132.305c6.281 23.65 24.787 41.5 48.284 47.821C117.22 448 288 448 288 448s170.78 0 213.371-11.486c23.497-6.321 42.003-24.171 48.284-47.821 11.412-42.867 11.412-132.305 11.412-132.305s0-89.438-11.412-132.305zm-317.51 213.508V175.185l142.739 81.205-142.739 81.201z"/></svg></a><a href="https://www.tiktok.com/@engeluxconstrutora" target="_blank" rel="noopener" aria-label="TikTok da Engelux"><svg viewBox="0 0 448 512" fill="currentColor" aria-hidden="true"><path d="M448,209.91a210.06,210.06,0,0,1-122.77-39.25V349.38A162.55,162.55,0,1,1,185,188.31V278.2a74.62,74.62,0,1,0,52.23,71.18V0l88,0a121.18,121.18,0,0,0,1.86,22.17h0A122.18,122.18,0,0,0,381,102.39a121.43,121.43,0,0,0,67,20.14Z"/></svg></a></div>
+      </div>
+      <ul class="eg-f-menu">
+        <li><a href="https://www.engelux.com.br/imoveis-a-venda">Imóveis à venda</a>
+          <ul><li><a href="https://www.engelux.com.br/imoveis-a-venda">Todos</a></li><li><a href="https://www.engelux.com.br/imoveis-a-venda/lancamento">Lançamento</a></li><li><a href="https://www.engelux.com.br/imoveis-a-venda/em-construcao">Em construção</a></li><li><a href="https://www.engelux.com.br/imoveis-a-venda/pronto-para-morar">Pronto para morar</a></li><li><a href="https://www.engelux.com.br/his-hmp">Unidades HIS-HMP</a></li></ul></li>
+        <li><a href="https://www.engelux.com.br/simulador">Simulador</a></li>
+        <li><a href="https://www.engelux.com.br/a-engelux">Quem somos</a>
+          <ul><li><a href="https://www.engelux.com.br/a-engelux">A Engelux</a></li><li><a href="https://www.engelux.com.br/portfolio">Portfólio</a></li></ul></li>
+        <li><a href="https://www.engelux.com.br/parcerias">Parcerias</a></li>
+        <li><a href="https://www.engelux.com.br/fale-conosco">Fale conosco</a></li>
+        <li><a href="https://www.engelux.com.br/blog">Blog</a></li>
+        <li><a class="eg-cliente-f" href="https://engelux.multidadosti.com.br/login.php" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="5" r="3" stroke="currentColor" stroke-width="1.6"/><path d="M2.5 14.5c.8-2.8 3-4.2 5.5-4.2s4.7 1.4 5.5 4.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Área do cliente</a></li>
+      </ul>
     </div>
-    <div class="rod-col">
-      <h2>ENGELUX</h2>
-      <a data-fone href="tel:+551138973333">(11) 3897-3333</a>
-      <a data-site href="https://www.engelux.com.br" target="_blank" rel="noopener">engelux.com.br</a>
-      <a data-politica href="https://www.engelux.com.br" target="_blank" rel="noopener">Política de Privacidade</a>
-    </div>
-  </div>
-  <div class="wrap rod-legal">
-    <p>Simulação de referência, sujeita a análise de crédito, condições comerciais e disponibilidade. Imagens meramente ilustrativas.</p>
+    <p class="eg-f-base">© 2026 Engelux. Todos os direitos reservados. <a href="https://www.engelux.com.br/politica-de-privacidade">Política de Privacidade.</a></p>
   </div>
 </footer>
+
 
 <!-- Barra fixa (mobile) -->
 <div class="barra" id="barra" hidden>

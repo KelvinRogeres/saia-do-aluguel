@@ -1,0 +1,6 @@
+/* Fontes da campanha (OFL), hospedadas no próprio site: Unbounded 900, DM Sans 400/500/700, Caveat 700 */
+@font-face{font-family:"Unbounded";font-style:normal;font-weight:900;font-display:swap;src:url("../fonts/unbounded-900.woff2") format("woff2")}
+@font-face{font-family:"DM Sans";font-style:normal;font-weight:400;font-display:swap;src:url("../fonts/dmsans-400.woff2") format("woff2")}
+@font-face{font-family:"DM Sans";font-style:normal;font-weight:500;font-display:swap;src:url("../fonts/dmsans-500.woff2") format("woff2")}
+@font-face{font-family:"DM Sans";font-style:normal;font-weight:700;font-display:swap;src:url("../fonts/dmsans-700.woff2") format("woff2")}
+@font-face{font-family:"Caveat";font-style:normal;font-weight:700;font-display:swap;src:url("../fonts/caveat-700.woff2") format("woff2")}

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Qual combina com você? · Saia do Aluguel · Engelux</title>
+<meta name="description" content="Responda 6 perguntas rápidas e veja qual empreendimento Engelux combina mais com você.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0E3B2C">
+<meta property="og:title" content="Qual combina com você? · Saia do Aluguel">
+<meta property="og:image" content="https://kelvinrogeres.github.io/saia-do-aluguel/assets/img/og.jpg">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/unbounded-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/dmsans-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/fonts.css">
+<link rel="stylesheet" href="chat.css">
+<script src="../assets/js/config.js"></script>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <a class="logo" href="../" aria-label="Saia do Aluguel, voltar para a página">
+      <span class="logo-tag" aria-hidden="true"><i class="logo-hole"></i><span class="logo-l1">SAIA DO</span><span class="logo-l2">ALUGUEL</span><span class="logo-l3">meu apê</span></span>
+    </a>
+    <div class="top-right">
+      <div class="sign"><small>uma campanha</small><b>ENGELUX</b></div>
+      <a class="ghost" href="../">Voltar para a página</a>
+      <button class="ghost" id="openTest" type="button" hidden>Painel de teste</button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <section class="chat" aria-label="Conversa">
+      <div class="chat-head">
+        <button class="icon-btn" id="back" type="button" aria-label="Voltar uma pergunta"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M15 5L8 12L15 19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="avatar" aria-hidden="true"><svg viewBox="0 0 120 120" width="24" height="24"><path fill="#C9E56B" fill-rule="evenodd" d="M36.6 24.3c1.9-1.8 4.9-1.8 6.8 0l26 24c1 .9 1.6 2.3 1.6 3.7V57h41c2.8 0 5 2.2 5 5 0 2.4-1.7 4.4-4 4.9V74c0 2.8-2.2 5-5 5s-5-2.2-5-5v-7h-4v13c0 2.8-2.2 5-5 5s-5-2.2-5-5V67H71v13c0 2.8-2.2 5-5 5H14c-2.8 0-5-2.2-5-5V52c0-1.4.6-2.7 1.6-3.7l26-24zM19 54.2V75h10V62c0-2.2 1.8-4 4-4h14c2.2 0 4 1.8 4 4v13h10V54.2L40 34.8 19 54.2zM37 75h6v-9h-6v9z"/></svg></div>
+        <div class="t"><b>Saia do Aluguel · Engelux</b><span id="status">Pergunta 1 de 6</span></div>
+        <div class="segs" id="segs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <a class="icon-btn only-m" href="../" aria-label="Voltar para a página"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 5L15 15M15 5L5 15" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></a>
+      </div>
+      <div class="log" id="log" role="log" aria-live="polite"></div>
+      <div class="dock" id="dock"></div>
+    </section>
+    <aside class="side" id="side" aria-label="Seu perfil e resultado"></aside>
+  </main>
+</div>
+
+<div class="drawer" id="drawer" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="ptitle">
+    <div class="panel-top"><h3 id="ptitle">Painel de teste</h3><button class="ghost" id="closeTest" type="button">Fechar</button></div>
+    <p class="ptext">Só para validação interna (abre com ?teste=1). Mostra como a recomendação foi calculada com as regras propostas, que ainda dependem do comercial.</p>
+    <div class="seg"><button class="chip" type="button" id="fillCamila">Preencher como Camila</button><button class="chip" type="button" id="restart">Recomeçar conversa</button></div>
+    <div class="tbl"><table id="calc"></table></div>
+    <pre id="payload">Responda as perguntas para ver a ficha.</pre>
+  </div>
+</div>
+
+<script src="../assets/js/data.js"></script>
+<script src="chat.js"></script>
+</body>
+</html>

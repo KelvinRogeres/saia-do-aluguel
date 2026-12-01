@@ -216,8 +216,7 @@
       if (v) { S.step = Math.max(1, S.step - 1); S.erros = {}; S.erroEnvio = ""; render(slot); return; }
       var rf = ev.target.closest("[data-refazer]");
       if (rf) { ev.preventDefault(); var keep = { nome: S.nome, whats: S.whats, aceite: S.aceite, aceiteEm: S.aceiteEm }; S.step = 1; S.renda = ""; S.aluguel = ""; S.escolha = null; S.erros = {}; S.leadId = uid(); for (var k in keep) S[k] = keep[k]; render(slot); return; }
-      var ch = ev.target.closest("[data-chat]");
-      if (ch) track("sda_chat_open", { origem: slot.getAttribute("data-formato") });
+
     });
     slot.addEventListener("submit", function (ev) {
       ev.preventDefault();
@@ -284,7 +283,7 @@
   function atualizaBarra() {
     if (!barra) return;
     var mobile = window.matchMedia("(max-width: 820px)").matches;
-    barra.hidden = !(mobile && !heroVisivel && !finalVisivel && !(modal && modal.open));
+    barra.hidden = !(mobile && !heroVisivel && !finalVisivel && !(modal && modal.open) && !(typeof chatAberto !== "undefined" && chatAberto));
   }
   if ("IntersectionObserver" in window) {
     var heroSlot = document.getElementById("form-hero");
@@ -293,6 +292,44 @@
     if (fim) new IntersectionObserver(function (es) { finalVisivel = es[0].isIntersecting; atualizaBarra(); }, { threshold: 0.2 }).observe(fim);
   }
   window.addEventListener("resize", atualizaBarra);
+
+
+  /* ---------- chat dentro da LP ---------- */
+  var chatbox = document.getElementById("chatbox");
+  var launch = document.querySelector(".chat-launch");
+  var chatAberto = false, chatOrigem = null;
+  function mobileQ() { return window.matchMedia("(max-width: 820px)").matches; }
+  function abrirChat(origem) {
+    if (!chatbox || chatAberto) return;
+    chatAberto = true; chatOrigem = document.activeElement;
+    if (modal && modal.open) fecharModal();
+    chatbox.hidden = false;
+    requestAnimationFrame(function () { requestAnimationFrame(function () { chatbox.classList.add("aberto"); }); });
+    if (launch) { launch.classList.add("escondido"); launch.setAttribute("aria-expanded", "true"); }
+    if (mobileQ()) document.documentElement.style.overflow = "hidden";
+    if (barra) barra.hidden = true;
+    if (window.SDA_CHAT_START) window.SDA_CHAT_START();
+    track("sda_chat_open", { origem: origem || "link" });
+    setTimeout(function () { var f = chatbox.querySelector("#dock input, #dock button"); if (f) f.focus({ preventScroll: true }); }, 700);
+  }
+  function fecharChat() {
+    if (!chatbox || !chatAberto) return;
+    chatAberto = false;
+    chatbox.classList.remove("aberto");
+    setTimeout(function () { if (!chatAberto) chatbox.hidden = true; }, reduced() ? 0 : 300);
+    if (launch) { launch.classList.remove("escondido"); launch.setAttribute("aria-expanded", "false"); }
+    document.documentElement.style.overflow = "";
+    atualizaBarra();
+    if (chatOrigem && chatOrigem.focus) chatOrigem.focus({ preventScroll: true });
+  }
+  window.SDA_FECHAR_CHAT = fecharChat;
+  document.addEventListener("click", function (ev) {
+    var a = ev.target.closest("[data-chat], [data-abrir-chat]");
+    if (a) { ev.preventDefault(); var slot = a.closest(".form-slot"); abrirChat(slot ? slot.getAttribute("data-formato") : (a.hasAttribute("data-abrir-chat") ? "botao-flutuante" : "rodape")); return; }
+    if (ev.target.closest("[data-fechar-chat]")) fecharChat();
+  });
+  document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && chatAberto) fecharChat(); });
+  if (location.hash === "#chat") abrirChat("url");
 
   /* ---------- FAQ ---------- */
   document.querySelectorAll(".faq-item button").forEach(function (b) {

@@ -2,6 +2,8 @@
 (function () {
 "use strict";
 const CFG = window.SDA_CONFIG || {};
+const EMB = window.SDA_CHAT || {};
+const BASE = EMB.base != null ? EMB.base : "../";
 const D = window.SDA_DATA;
 const P = D.P, REG = D.REG, FAIXAS = D.FAIXAS;
 window.dataLayer = window.dataLayer || [];
@@ -18,7 +20,7 @@ const ALUGUEL = [
 const MORA = [{ id: 1, label: "Só eu" }, { id: 2, label: "2 pessoas" }, { id: 3, label: "3 pessoas" }, { id: 4, label: "4 ou mais" }];
 const REGIOES = [["Norte", "Zona Norte"], ["Oeste", "Zona Oeste"], ["Centro", "Centro"], ["Leste", "Zona Leste"], ["Sul", "Zona Sul"], ["Tanto", "Tanto faz"]];
 const PRIOS = [["metro", "Perto do metrô"], ["vaga", "Vaga de garagem"], ["lazer", "Lazer completo"], ["pronto", "Pronto para morar"], ["preco", "Menor preço"]];
-const IMG = id => "../assets/img/emp/" + id + ".jpg";
+const IMG = id => BASE + "assets/img/emp/" + id + ".jpg";
 const brl = n => n == null ? "sob consulta" : n.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const uid = () => { try { return crypto.randomUUID(); } catch (e) { return "sda-" + Date.now(); } };
@@ -61,12 +63,12 @@ const $ = s => document.querySelector(s);
 const log = $("#log"), dock = $("#dock"), side = $("#side");
 const wait = ms => new Promise(r => setTimeout(r, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : ms));
 let busy = false;
-const TESTE = new URLSearchParams(location.search).get("teste") === "1";
-if (TESTE) $("#openTest").hidden = false;
+const TESTE = !EMB.embed && new URLSearchParams(location.search).get("teste") === "1";
+if (TESTE && $("#openTest")) $("#openTest").hidden = false;
 
 function scrollEnd() { log.scrollTop = log.scrollHeight; }
 function el(tag, attrs = {}, html = "") { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (html) e.innerHTML = html; return e; }
-function addRow(node, cls = "") { const r = el("div", { class: "row " + cls }); r.appendChild(node); log.appendChild(r); scrollEnd(); return r; }
+function addRow(node, cls = "") { const r = el("div", { class: "row " + cls }); r.appendChild(node); log.appendChild(r); scrollEnd(); r.querySelectorAll("img").forEach(i => { if (!i.complete) i.addEventListener("load", scrollEnd, { once: true }); }); return r; }
 async function bot(text, delay = 520) {
   if (delay) { const t = addRow(el("div", { class: "typing", "aria-label": "digitando" }, "<i></i><i></i><i></i>")); await wait(delay); t.remove(); }
   const b = el("div", { class: "bubble" }); b.textContent = text; addRow(b);
@@ -174,7 +176,8 @@ function resultDock() {
 function finalDock() {
   dock.innerHTML = ""; const b = el("div", { class: "chips" }); const top = S.chosen;
   const a = el("a", { class: "chip", href: top.url, target: "_blank", rel: "noopener" }); a.textContent = "Ver página do " + top.nome.split(" ")[0]; b.appendChild(a);
-  const v = el("a", { class: "chip", href: "../" }); v.textContent = "Voltar para a página"; b.appendChild(v);
+  if (EMB.embed) { const v = el("button", { class: "chip", type: "button" }); v.textContent = "Voltar para a página"; v.addEventListener("click", () => EMB.onClose && EMB.onClose()); b.appendChild(v); }
+  else { const v = el("a", { class: "chip", href: "../" }); v.textContent = "Voltar para a página"; b.appendChild(v); }
   [["Ver as outras opções", () => { S.step = 7; S.chosen = null; showResult(true); }]].forEach(([l, f]) => { const c = el("button", { class: "chip", type: "button" }); c.textContent = l; c.addEventListener("click", f); b.appendChild(c); });
   dock.appendChild(b);
 }
@@ -217,7 +220,7 @@ async function askContact() {
 async function afterContact() { dock.innerHTML = ""; return showResult(); }
 async function showResult(again = false) {
   S.step = 7; busy = true; setHeader(); dock.innerHTML = "";
-  const R = calcular(S.a); S.R = R; const wide = matchMedia("(min-width: 981px)").matches;
+  const R = calcular(S.a); S.R = R; const wide = !!side && matchMedia("(min-width: 981px)").matches;
   if (R.aviso) note(R.aviso);
   if (wide) { await bot((again ? "De volta às opções. " : "") + "Ao lado está o que mais combina com você, " + nomeOk() + ". Toque em \"Quero conhecer este\" para um especialista continuar pelo WhatsApp."); }
   else {
@@ -279,6 +282,7 @@ function altsRow(rs) {
 
 /* ---------- PAINEL LATERAL (desktop) ---------- */
 function updateSide() {
+  if (!side) return;
   if ((S.step >= 7 && S.R && !S.chosen) || S.step === 8) return sideResult();
   const has = S.a.renda && S.a.renda !== "digitar";
   const L = has ? D.elegiveis(S.a.renda).list : P;
@@ -293,6 +297,7 @@ function updateSide() {
   renderCalc();
 }
 function sideResult() {
+  if (!side) return;
   const R = S.R || calcular(S.a); side.innerHTML = "";
   side.appendChild(el("div", { class: "rtitle" }, "<b>O que mais combina</b><i>com você.</i>"));
   const w = el("div", { class: "rwrap" }); const mc = mainCard(R.top[0]);
@@ -305,7 +310,7 @@ function sideResult() {
 
 /* ---------- PAINEL DE TESTE (?teste=1) ---------- */
 function renderCalc() {
-  if (!TESTE) return;
+  if (!TESTE || !$("#calc")) return;
   const ready = S.a.renda && S.a.regiao && S.a.mora && S.a.prios !== undefined;
   const tb = $("#calc");
   if (!ready) { tb.innerHTML = '<tr><td style="white-space:normal">Responda renda, moradores, região e prioridades para ver a pontuação.</td></tr>'; return; }
@@ -314,14 +319,17 @@ function renderCalc() {
     R.rows.slice().sort((x, y) => (y.ok - x.ok) || (y.pts - x.pts)).map(r => { const i = top.indexOf(r.p.id); return '<tr class="' + (!r.ok ? "out" : i >= 0 ? "top" : "") + '"><td>' + (i >= 0 ? i + 1 : "") + "</td><td>" + esc(r.p.nome) + "</td><td>" + REG[r.p.reg] + "</td><td>" + (r.ok ? "sim" : esc(r.motivo)) + "</td><td>" + (r.ok ? r.pts : "—") + "</td><td>" + (r.ok ? r.atend + " de " + r.pedidos : "—") + "</td><td>" + brl(r.p.preco) + "</td></tr>"; }).join("");
 }
 function openTest() { renderCalc(); $("#drawer").hidden = false; $("#closeTest").focus(); }
+if ($("#drawer")) {
 $("#openTest").addEventListener("click", openTest);
 $("#closeTest").addEventListener("click", () => { $("#drawer").hidden = true; });
 $("#drawer").addEventListener("click", e => { if (e.target.id === "drawer") $("#drawer").hidden = true; });
 document.addEventListener("keydown", e => { if (e.key === "Escape") $("#drawer").hidden = true; });
 $("#restart").addEventListener("click", () => { $("#drawer").hidden = true; restart(); });
 $("#fillCamila").addEventListener("click", () => { $("#drawer").hidden = true; S.a = { nome: "Camila", renda: "f2", aluguel: "a3", mora: 2, regiao: "Centro", prios: ["metro", "vaga"] }; log.innerHTML = ""; for (let k = 0; k < 6; k++) replayStatic(k, { ...S.a }); S.chosen = null; askContact(); });
+}
 $("#back").addEventListener("click", () => { if (busy || S.step === 0) return; goTo(Math.min(S.step, 6) - 1); });
 addEventListener("resize", () => { if (S.step === 7) updateSide(); });
 
-ask();
+if (EMB.embed) { let started = false; window.SDA_CHAT_START = () => { if (!started) { started = true; ask(); } }; }
+else ask();
 })();

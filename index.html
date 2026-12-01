@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="assets/css/fonts.css">
 <link rel="preload" as="image" href="assets/img/hero-casal-480.jpg">
 <link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/chat-embed.css">
 <script src="assets/js/config.js"></script>
 </head>
 <body>
@@ -170,7 +171,7 @@
       <h2>A CAMPANHA</h2>
       <a href="#aluguel-no-ano">Seu aluguel no ano</a>
       <a href="#duvidas">Dúvidas</a>
-      <a href="chat/">Descubra em 6 perguntas</a>
+      <a href="chat/" data-chat>Descubra em 6 perguntas</a>
     </div>
     <div class="rod-col">
       <h2>ENGELUX</h2>
@@ -190,6 +191,25 @@
   <button class="btn btn-pist" type="button" data-abrir-form data-cta="barra-fixa">Quero minha chave</button>
 </div>
 
+<!-- Chat "Qual combina com você?" dentro da LP -->
+<button class="chat-launch" type="button" data-abrir-chat aria-controls="chatbox" aria-expanded="false">
+  <span class="cl-ic" aria-hidden="true"><svg><use href="#i-chave"/></svg></span>
+  <span><small>Prefere conversar?</small><b>Descubra em 6 perguntas</b></span>
+</button>
+<aside class="chatbox" id="chatbox" role="dialog" aria-modal="false" aria-label="Chat: qual empreendimento combina com você" hidden>
+  <section class="chat" aria-label="Conversa">
+    <div class="chat-head">
+      <button class="icon-btn" id="back" type="button" aria-label="Voltar uma pergunta"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M15 5L8 12L15 19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div class="avatar" aria-hidden="true"><svg width="24" height="24" style="color:var(--pist)"><use href="#i-chave"/></svg></div>
+      <div class="t"><b>Saia do Aluguel · Engelux</b><span id="status">Pergunta 1 de 6</span></div>
+      <div class="segs" id="segs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <button class="chat-fechar" type="button" data-fechar-chat aria-label="Fechar o chat"><svg><use href="#i-x"/></svg></button>
+    </div>
+    <div class="log" id="log" role="log" aria-live="polite"></div>
+    <div class="dock" id="dock"></div>
+  </section>
+</aside>
+
 <!-- Modal com o mesmo formulário -->
 <dialog class="modal" id="modal" aria-label="Formulário Saia do Aluguel">
   <div class="modal-in">
@@ -200,5 +220,7 @@
 
 <script src="assets/js/data.js"></script>
 <script src="assets/js/lp.js"></script>
+<script>window.SDA_CHAT={embed:true,base:"",onClose:function(){window.SDA_FECHAR_CHAT&&window.SDA_FECHAR_CHAT();}};</script>
+<script src="chat/chat.js"></script>
 </body>
 </html>

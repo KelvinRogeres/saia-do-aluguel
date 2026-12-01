@@ -17,7 +17,7 @@ LP da campanha **Saia do Aluguel** (Engelux), identidade **D · Chaveiro**. O si
 3. **Mais um mês:** exemplo fixo (R$ 1.800 × 12 = R$ 21.600) ligado a um imóvel, com CTA para o modal.
 4. **Dúvidas** em sanfona e **CTA final**.
 5. **Barra fixa no mobile**, que aparece quando o formulário do hero sai da tela.
-6. **Chat** em `/chat/`: 6 perguntas, recomendação por pontuação e registro de interesse.
+6. **Chat dentro da LP:** "Descubra em 6 perguntas" (no formulário, no rodapé e no botão flutuante do desktop) abre o chat num painel ao lado da página; no mobile ele ocupa a tela e fecha no X. São 6 perguntas, recomendação por pontuação e registro de interesse. O link direto `…/#chat` já abre a página com o chat aberto. A página `/chat/` continua existindo para links antigos.
 
 ## Configuração: `assets/js/config.js`
 

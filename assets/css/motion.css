@@ -144,8 +144,8 @@
 .mes{position:sticky;z-index:2;border-radius:44px 44px 0 0;box-shadow:0 -24px 60px rgba(11,46,34,.28);transform-origin:50% 100%}
 .duvidas{position:relative;z-index:3;border-radius:44px 44px 0 0;box-shadow:0 -24px 60px rgba(11,46,34,.18)}
 .final{position:relative;z-index:4}
-.hero::after,.mes::after{content:"";position:absolute;inset:0;pointer-events:none;background:#0B2E22;opacity:calc(var(--cobre,0) * .55);border-radius:inherit}
-.mo .hero,.mo .mes{scale:calc(1 - var(--cobre,0) * .045)}
+.hero::after,.mes::after{content:"";position:absolute;inset:0;pointer-events:none;background:#0B2E22;opacity:calc(var(--cobre,0) * .4);border-radius:inherit}
+.mo .hero,.mo .mes{scale:calc(1 - var(--cobre,0) * .03)}
 .hero.coberto,.mes.coberto{visibility:hidden}
 .hero.solto{position:relative;top:auto!important;scale:none}
 @media (max-width:820px){

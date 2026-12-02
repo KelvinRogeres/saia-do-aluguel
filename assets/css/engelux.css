@@ -40,8 +40,6 @@
 .eg-footer a:hover{text-decoration:underline;text-underline-offset:3px}
 .eg-f-top{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:48px;align-items:start}
 .eg-f-marca svg{width:192px;height:31px}
-.eg-f-fones{margin-top:32px;display:flex;flex-direction:column;gap:16px;font-size:14px;line-height:1.5}
-.eg-f-fones a{font-weight:700}
 .eg-f-redes{display:flex;gap:24px;margin-top:40px}
 .eg-f-redes svg{width:24px;height:24px}
 .eg-f-menu{list-style:none;margin:0;padding:0;display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}

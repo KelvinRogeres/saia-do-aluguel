@@ -107,7 +107,8 @@
       var c = cobre[i]; if (!c) return;
       if (el.classList.contains("solto")) { if (i === 0 && doc.classList.contains("hero-coberto")) { doc.classList.remove("hero-coberto"); if (window.SDA_ATUALIZA_BARRA) window.SDA_ATUALIZA_BARRA(); atualizaLanc(); } return; }
       var t = c.getBoundingClientRect().top;
-      var p = Math.max(0, Math.min(1, 1 - t / h));
+      /* só escurece quando a próxima seção já passou da metade da tela */
+      var p = Math.max(0, Math.min(1, (h * 0.5 - t) / (h * 0.5)));
       el.style.setProperty("--cobre", p.toFixed(3));
       el.classList.toggle("coberto", t <= 0);
       if (i === 0) {

@@ -13,10 +13,6 @@ window.SDA_CONFIG = {
   // Formato: "GTM-XXXXXXX". Vazio = GTM não é carregado.
   GTM_ID: "",
 
-  // Telefone padrão do site da Engelux (rodapé e dúvidas).
-  TELEFONE: "(11) 3897-3333",
-  TELEFONE_LINK: "tel:+551138973333",
-
   // Política de Privacidade da Engelux (link do aceite no formulário).
   // Link do rodapé do site oficial (conferido em 01/12/2026).
   POLITICA_URL: "https://www.engelux.com.br/politica-de-privacidade",

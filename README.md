@@ -28,7 +28,6 @@ LP da campanha **Saia do Aluguel** (Engelux), identidade **D · Chaveiro**. O si
 | `LEAD_ENDPOINT` | URL que recebe o lead (POST JSON). **Vazio = o lead não é enviado a lugar nenhum**, só vai para o `dataLayer` e para o console. | André |
 | `GTM_ID` | Container do GTM próprio da LP (`GTM-XXXXXXX`). Vazio = GTM não carrega. | Littiany |
 | `POLITICA_URL` | Link da Política de Privacidade no aceite (o mesmo do rodapé do site oficial). | — |
-| `TELEFONE`, `TELEFONE_LINK` | Telefone padrão do site. | — |
 
 > **Antes de rodar mídia:** preencher `LEAD_ENDPOINT`. Sem ele, quem preencher o formulário vê a confirmação, mas o lead não chega ao comercial.
 

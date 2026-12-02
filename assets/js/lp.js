@@ -27,7 +27,6 @@
   }
 
   /* ---------- links da configuração ---------- */
-  document.querySelectorAll("[data-fone]").forEach(function (a) { if (CFG.TELEFONE_LINK) a.href = CFG.TELEFONE_LINK; if (CFG.TELEFONE) a.textContent = CFG.TELEFONE; });
   document.querySelectorAll("[data-politica]").forEach(function (a) { if (CFG.POLITICA_URL) a.href = CFG.POLITICA_URL; });
   document.querySelectorAll("[data-site]").forEach(function (a) { if (CFG.SITE_ENGELUX) a.href = CFG.SITE_ENGELUX; });
 
@@ -122,7 +121,7 @@
       '<p class="f-desc">' + esc(S.nome.split(" ")[0] || "Tudo certo") + ", um corretor Engelux vai chamar você no WhatsApp " + esc(S.whats) + " com as opções da sua faixa. Ele já recebe sua renda, seu aluguel e sua escolha.</p>" +
       (esc1 ? '<p class="f-rot">Sua escolha:</p><div class="op sel" style="cursor:default"><img src="' + imgEmp(esc1.id) + '" width="64" height="64" alt=""><span class="op-t"><b>' + esc(esc1.nome) + "</b><span>" + esc(esc1.bairro) + " · " + D.REG[esc1.reg] + '</span></span><span class="op-r" aria-hidden="true"></span></div>' : "") +
       (esc1 ? '<a class="btn btn-flo" href="' + esc1.url + '" target="_blank" rel="noopener">Conhecer o ' + esc(esc1.nome.split(" ")[0]) + " no site " + seta() + "</a>" : "") +
-      '<p class="f-nota">Fique de olho no WhatsApp. Se preferir, ligue para a Engelux: <a href="' + esc(CFG.TELEFONE_LINK || "#") + '">' + esc(CFG.TELEFONE || "") + "</a>.</p>" +
+      '<p class="f-nota">Fique de olho no WhatsApp: é por lá que o corretor fala com você.</p>' +
       '<p class="f-conversar"><a href="#" data-refazer>Refazer a simulação</a></p></div>';
   }
 

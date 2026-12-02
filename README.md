@@ -86,6 +86,8 @@ Está em `assets/js/data.js`, com o portfólio publicado em engelux.com.br (leva
 
 Todo push na `main` publica automaticamente pelo GitHub Actions (`.github/workflows/pages.yml`). Configuração do repositório: Settings → Pages → Source: **GitHub Actions**.
 
+Os links de CSS e JS em `index.html` e `chat/index.html` levam `?v=AAAAMMDD-N`. **Ao publicar mudança em CSS ou JS, troque essa versão** (buscar e substituir), senão quem já visitou a página pode ver o HTML novo com o CSS antigo por até 10 minutos.
+
 Para rodar local: `python3 -m http.server` na pasta do projeto e abrir `http://localhost:8000`.
 
 A página tem `noindex` enquanto estiver neste endereço provisório. Ao ir para o subdomínio definitivo (`/saia-do-aluguel` no domínio da Engelux), remover o `noindex` e atualizar `og:url` e `og:image`.

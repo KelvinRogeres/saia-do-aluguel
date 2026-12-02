@@ -23,6 +23,8 @@
 <link rel="stylesheet" href="assets/css/site.css">
 <link rel="stylesheet" href="assets/css/chat-embed.css">
 <link rel="stylesheet" href="assets/css/engelux.css">
+<link rel="stylesheet" href="assets/css/motion.css">
+<script>(function(d){if(window.matchMedia&&!matchMedia("(prefers-reduced-motion: reduce)").matches){d.classList.add("mo");setTimeout(function(){if(!d.classList.contains("mo-ok"))d.classList.remove("mo")},3000)}})(document.documentElement)</script>
 <script src="assets/js/config.js"></script>
 </head>
 <body>
@@ -125,19 +127,26 @@
         </ol>
         <p class="mao mao-ultima">e se fosse a última?</p>
         <div class="conta">
-          <p class="conta-rot">Exemplo: aluguel de R$ 1.800 por mês</p>
+          <div class="conta-sim">
+            <label class="conta-rot b" for="conta-aluguel">Quanto você paga de aluguel?</label>
+            <div class="conta-ent"><b aria-hidden="true">R$</b><input id="conta-aluguel" inputmode="numeric" autocomplete="off" value="1.800" aria-describedby="conta-dica"><span>por mês</span></div>
+            <p class="mao conta-dica" id="conta-dica">troque pelo seu valor</p>
+          </div>
           <p class="conta-mult">× 12 meses</p>
           <hr>
           <p class="conta-leg">No ano, vai embora</p>
-          <p class="conta-total">R$ 21.600</p>
+          <p class="conta-total" aria-live="polite">R$ 21.600</p>
           <hr>
-          <p class="conta-rot b">Com esse valor, cabe na faixa de um Engelux como:</p>
-          <div class="opcao-ex">
-            <img src="assets/img/emp/aura.jpg" width="64" height="64" alt="" loading="lazy">
-            <div><b>Aura Jaçanã</b><span>Jaçanã · Zona Norte · 1 e 2 dormitórios</span></div>
+          <div class="conta-ex">
+            <p class="conta-rot b">Com R$ 1.800 de aluguel, cabe na faixa de um Engelux como:</p>
+            <div class="opcao-ex">
+              <img src="assets/img/emp/aura.jpg" width="64" height="64" alt="" loading="lazy">
+              <div><b>Aura Jaçanã</b><span>Jaçanã · Zona Norte · 1 e 2 dormitórios</span></div>
+            </div>
           </div>
+          <p class="conta-sua" hidden>Os empreendimentos que cabem para você dependem da sua renda. Informe no próximo passo e veja suas opções.</p>
           <button class="btn btn-pist btn-full" type="button" data-abrir-form data-cta="mais-um-mes"><span class="txt-d">Ver o que cabe no meu aluguel</span><span class="txt-m">Ver o que cabe para mim</span> <svg class="ic"><use href="#i-seta"/></svg></button>
-          <p class="conta-nota">Exemplo ilustrativo. O imóvel muda conforme a renda que você informar.</p>
+          <p class="conta-nota">Valor inicial de exemplo. O imóvel muda conforme a renda que você informar.</p>
         </div>
       </div>
     </div>
@@ -149,8 +158,12 @@
       <div class="duv-txt">
         <span class="pill pill-flo"><i></i>DÚVIDAS</span>
         <h2 id="duv-t" class="h-sec">Antes de você perguntar.</h2>
-        <p class="duv-fone">Ainda com dúvida? Fale com a Engelux:<br><a class="fone" data-fone href="tel:+551138973333">(11) 3897-3333</a></p>
-        <p class="mao mao-duv">ligue para tirar dúvidas</p>
+        <div class="duv-cta">
+          <p class="duv-lead">Ficou alguma dúvida? Faça sua simulação e um corretor Engelux responde você no WhatsApp.</p>
+          <button class="btn btn-flo" type="button" data-abrir-form data-cta="duvidas">Falar com um corretor <svg class="ic"><use href="#i-seta"/></svg></button>
+          <p class="duv-alt">ou <a href="chat/" data-chat>descubra em 6 perguntas</a></p>
+        </div>
+        <p class="mao mao-duv">o corretor chama você</p>
       </div>
       <div class="faq" id="faq">
         <div class="faq-item aberto">
@@ -240,9 +253,8 @@
   <section class="chat" aria-label="Conversa">
     <div class="chat-head">
       <button class="icon-btn" id="back" type="button" aria-label="Voltar uma pergunta"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M15 5L8 12L15 19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <div class="avatar" aria-hidden="true"><svg width="24" height="24" style="color:var(--pist)"><use href="#i-chave"/></svg></div>
-      <div class="t"><b>Saia do Aluguel · Engelux</b><span id="status">Pergunta 1 de 6</span></div>
-      <div class="segs" id="segs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="avatar" aria-hidden="true">L</div>
+      <div class="t"><b>Lia · assistente virtual</b><span id="status">online · pergunta 1 de 6</span></div>
       <button class="chat-fechar" type="button" data-fechar-chat aria-label="Fechar o chat"><svg><use href="#i-x"/></svg></button>
     </div>
     <div class="log" id="log" role="log" aria-live="polite"></div>
@@ -259,6 +271,7 @@
 </dialog>
 
 <script src="assets/js/data.js"></script>
+<script src="assets/js/motion.js"></script>
 <script src="assets/js/lp.js"></script>
 <script>window.SDA_CHAT={embed:true,base:"",onClose:function(){window.SDA_FECHAR_CHAT&&window.SDA_FECHAR_CHAT();}};</script>
 <script src="chat/chat.js"></script>

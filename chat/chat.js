@@ -20,7 +20,7 @@ const ALUGUEL = [
 const MORA = [{ id: 1, label: "Só eu" }, { id: 2, label: "2 pessoas" }, { id: 3, label: "3 pessoas" }, { id: 4, label: "4 ou mais" }];
 const REGIOES = [["Norte", "Zona Norte"], ["Oeste", "Zona Oeste"], ["Centro", "Centro"], ["Leste", "Zona Leste"], ["Sul", "Zona Sul"], ["Tanto", "Tanto faz"]];
 const PRIOS = [["metro", "Perto do metrô"], ["vaga", "Vaga de garagem"], ["lazer", "Lazer completo"], ["pronto", "Pronto para morar"], ["preco", "Menor preço"]];
-const IMG = id => BASE + "assets/img/emp/" + id + ".jpg";
+const IMG = id => window.SDA_IMG_URL ? window.SDA_IMG_URL(id) : BASE + "assets/img/emp/" + id + ".jpg";
 const brl = n => n == null ? "sob consulta" : n.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const uid = () => { try { return crypto.randomUUID(); } catch (e) { return "sda-" + Date.now(); } };
@@ -69,9 +69,26 @@ if (TESTE && $("#openTest")) $("#openTest").hidden = false;
 function scrollEnd() { log.scrollTop = log.scrollHeight; }
 function el(tag, attrs = {}, html = "") { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (html) e.innerHTML = html; return e; }
 function addRow(node, cls = "") { const r = el("div", { class: "row " + cls }); r.appendChild(node); log.appendChild(r); scrollEnd(); r.querySelectorAll("img").forEach(i => { if (!i.complete) i.addEventListener("load", scrollEnd, { once: true }); }); return r; }
+/* persona: assistente virtual (nunca se passa por corretor) */
+const BOT = "Lia";
+let digitando = false;
+function botRow(node) {
+  const prev = log.lastElementChild, cont = prev && prev.classList.contains("bot");
+  const r = el("div", { class: "row bot" + (cont ? " cont" : "") }, '<span class="av" aria-hidden="true">L</span>');
+  r.appendChild(node); log.appendChild(r); scrollEnd(); return r;
+}
+function tempoDigitando(t, curto) {
+  const ms = 380 + t.length * 17 + Math.random() * 220;
+  return Math.round(Math.min(curto ? 750 : 1900, Math.max(600, ms)));
+}
 async function bot(text, delay = 520) {
-  if (delay) { const t = addRow(el("div", { class: "typing", "aria-label": "digitando" }, "<i></i><i></i><i></i>")); await wait(delay); t.remove(); }
-  const b = el("div", { class: "bubble" }); b.textContent = text; addRow(b);
+  if (delay) {
+    digitando = true; setHeader();
+    const t = botRow(el("div", { class: "typing", role: "status", "aria-label": BOT + " está digitando" }, "<i></i><i></i><i></i>"));
+    await wait(tempoDigitando(text, delay <= 300)); t.remove();
+    digitando = false; setHeader();
+  }
+  const b = el("div", { class: "bubble" }); b.textContent = text; botRow(b);
 }
 function note(text) { const n = el("div", { class: "note" }); n.textContent = text; log.appendChild(n); scrollEnd(); }
 function you(text, stepIdx) {
@@ -82,38 +99,40 @@ function you(text, stepIdx) {
 }
 function setHeader() {
   const labels = ["Pergunta 1 de 6", "Pergunta 2 de 6", "Pergunta 3 de 6", "Pergunta 4 de 6", "Pergunta 5 de 6", "Pergunta 6 de 6", "Quase lá", "Seu resultado", "Tudo certo"];
-  $("#status").textContent = labels[S.step] || "";
-  const done = Math.min(S.step + 1, 6); document.querySelectorAll("#segs i").forEach((i, k) => i.classList.toggle("on", k < done));
+  const st = $("#status");
+  st.textContent = digitando ? "digitando…" : "online · " + (labels[S.step] || "").toLowerCase();
+  st.classList.toggle("dig", digitando);
+
   $("#back").disabled = S.step === 0 || busy;
 }
 
 /* ---------- PERGUNTAS ---------- */
 const nomeOk = () => S.a.nome || "você";
 const STEPS = [
-  { key: "nome", ask: async (replay) => { if (!replay) { await bot("Oi! Sou o assistente do Saia do Aluguel.", 300); await bot("Em 6 perguntas rápidas eu te mostro qual empreendimento Engelux combina mais com você. Sem compromisso."); } await bot("Pra começar: como posso te chamar?", replay ? 0 : 520); },
+  { key: "nome", ask: async (replay) => { if (!replay) { await bot("Oi! Aqui é a Lia, assistente virtual da Engelux.", 300); await bot("Me conta umas coisas rapidinho e, em 6 perguntas, eu te mostro qual empreendimento combina mais com você. Sem compromisso, tá?"); } await bot("Pra começar: como você gosta de ser chamado?", replay ? 0 : 520); },
     input: { ph: "Seu primeiro nome", valid: v => v.trim().replace(/[^A-Za-zÀ-ÿ]/g, "").length >= 2 ? null : "Digite pelo menos 2 letras.", save: v => { const n = v.trim().split(/\s+/)[0]; return n.charAt(0).toUpperCase() + n.slice(1).toLowerCase(); } },
-    label: v => v, after: async () => { await bot("Prazer, " + S.a.nome + "!"); track("sda_chat_start"); } },
-  { key: "renda", ask: async (r) => { await bot("Qual é a renda mensal da família? Some a renda de quem vai comprar com você.", r ? 0 : 520); note("Por que pergunto? As faixas seguem os limites de HIS e HMP da Prefeitura de SP para 2026 e mostram quais unidades podem ser compatíveis."); },
+    label: v => v, after: async () => { await bot("Que bom ter você por aqui, " + S.a.nome + "!", 300); track("sda_chat_start"); } },
+  { key: "renda", ask: async (r) => { await bot("Agora me conta: qual é a renda mensal da família? Pode somar a de quem vai comprar com você.", r ? 0 : 520); note("Por que eu pergunto? As faixas seguem os limites de HIS e HMP da Prefeitura de SP para 2026 e mostram quais unidades podem ser compatíveis."); },
     chips: FAIXAS.map(f => [f.id, f.label]).concat([["digitar", "Prefiro digitar"]]),
     label: v => S.a.rendaValor ? brl(S.a.rendaValor) : FAIXAS.find(f => f.id === v).label,
     after: async () => {
       const n = D.elegiveis(S.a.renda).list.length;
-      if (S.a.renda === "f1") await bot("Nessa faixa não encontrei unidades HIS-1 no portfólio publicado hoje. Vou te mostrar as opções de menor preço, e um especialista confirma as condições para a sua renda.");
+      if (S.a.renda === "f1") await bot("Olha, nessa faixa eu não encontrei unidades HIS-1 no portfólio publicado hoje. Mas vou te mostrar as opções de menor preço, e um especialista confirma as condições para a sua renda.");
       else if (S.a.renda === "f4") await bot("Acima de R$ 16,2 mil, as unidades HIS e HMP não se aplicam. Hoje " + n + " empreendimento sem selo pode combinar; o especialista confirma os demais.");
-      else await bot("Boa notícia: nessa faixa, " + n + " empreendimentos Engelux têm unidades que podem ser compatíveis.");
+      else await bot("Opa, boa notícia! Nessa faixa, " + n + " empreendimentos Engelux têm unidades que podem ser compatíveis.");
     } },
-  { key: "aluguel", ask: async (r) => { await bot("E quanto você paga de aluguel por mês hoje?", r ? 0 : 520); }, chips: ALUGUEL.map(x => [x.id, x.label]),
-    label: v => ALUGUEL.find(x => x.id === v).label, after: async () => { await bot("Em um ano, isso soma " + ALUGUEL.find(x => x.id === S.a.aluguel).ano + " em aluguel."); } },
-  { key: "mora", ask: async (r) => { await bot("Quantas pessoas vão morar no apartamento, contando você?", r ? 0 : 520); }, chips: MORA.map(m => [m.id, m.label]),
-    label: v => MORA.find(m => m.id === v).label, after: async () => { const m = S.a.mora; await bot(m <= 2 ? "Para " + (m === 1 ? "quem mora sozinho" : "2 pessoas") + ", 1 ou 2 dormitórios funcionam bem." : m === 3 ? "Para 3 pessoas, 2 dormitórios é o mais comum." : "Para 4 ou mais, vale olhar 3 dormitórios ou 2 com suíte."); } },
-  { key: "regiao", ask: async (r) => { await bot("Em qual região de São Paulo você quer morar?", r ? 0 : 520); }, chips: REGIOES,
+  { key: "aluguel", ask: async (r) => { await bot("E hoje, quanto vai pro aluguel todo mês?", r ? 0 : 520); }, chips: ALUGUEL.map(x => [x.id, x.label]),
+    label: v => ALUGUEL.find(x => x.id === v).label, after: async () => { await bot("Em um ano, isso dá " + ALUGUEL.find(x => x.id === S.a.aluguel).ano + " só de aluguel. Bora ver se dá pra mudar isso?"); } },
+  { key: "mora", ask: async (r) => { await bot("Quantas pessoas vão morar no apê? Contando você, tá?", r ? 0 : 520); }, chips: MORA.map(m => [m.id, m.label]),
+    label: v => MORA.find(m => m.id === v).label, after: async () => { const m = S.a.mora; await bot(m <= 2 ? "Para " + (m === 1 ? "quem mora sozinho" : "2 pessoas") + ", 1 ou 2 dormitórios funcionam bem." : m === 3 ? "Para 3 pessoas, 2 dormitórios costuma ser o ideal." : "Para 4 ou mais, vale olhar 3 dormitórios ou 2 com suíte."); } },
+  { key: "regiao", ask: async (r) => { await bot("E em que região de São Paulo você se imagina morando?", r ? 0 : 520); }, chips: REGIOES,
     label: v => REGIOES.find(x => x[0] === v)[1], after: async () => {
-      const L = D.elegiveis(S.a.renda).list; if (S.a.regiao === "Tanto") { await bot("Combinado, considero todas as regiões."); return; }
+      const L = D.elegiveis(S.a.renda).list; if (S.a.regiao === "Tanto") { await bot("Combinado, vou olhar todas as regiões.", 300); return; }
       const n = L.filter(p => p.reg === S.a.regiao).length;
       if (n === 0) await bot((S.a.regiao === "Centro" ? "No Centro" : "Na " + REG[S.a.regiao]) + " não tenho opção para essa faixa agora. Vou priorizar as regiões mais próximas.");
-      else await bot((S.a.regiao === "Centro" ? "No Centro" : "Na " + REG[S.a.regiao]) + ", " + (n === 1 ? "1 opção" : n + " opções") + " da sua faixa. Também olho as regiões vizinhas.");
+      else await bot((S.a.regiao === "Centro" ? "No Centro" : "Na " + REG[S.a.regiao]) + ", " + (n === 1 ? "1 opção" : n + " opções") + " da sua faixa. Vou olhar as regiões vizinhas também.");
     } },
-  { key: "prios", ask: async (r) => { if (!r) await bot("Última pergunta!", 300); await bot("O que mais pesa na sua escolha? Pode marcar até 2.", r ? 0 : 520); }, multi: 2, chips: PRIOS,
+  { key: "prios", ask: async (r) => { if (!r) await bot("Última pergunta, prometo!", 300); await bot("O que mais pesa na sua escolha? Pode marcar até 2.", r ? 0 : 520); }, multi: 2, chips: PRIOS,
     label: v => v.length ? v.map(k => PRIOS.find(p => p[0] === k)[1]).join(" · ") : "Nada em especial", after: async () => { } }
 ];
 
@@ -214,7 +233,7 @@ async function askContact() {
   const R = calcular(S.a); const t = R.top[0]; const full = t && t.atend === t.pedidos;
   await bot("Pronto, " + nomeOk() + "! Encontrei " + (R.top.length === 1 ? "1 opção" : R.top.length + " opções") + " para você" + (full ? " — e uma atende tudo o que você pediu." : ". A que mais combina atende " + t.atend + " de " + t.pedidos + " pontos."));
   addRow(el("div", { class: "teaser" }, '<img alt="" src="' + IMG(t.p.id) + '"><div><b>' + R.top.length + (R.top.length === 1 ? " opção" : " opções") + "</b><span>1 com " + t.atend + " de " + t.pedidos + " pontos</span></div>"));
-  await bot("Qual é o seu WhatsApp? Eu te mostro aqui e um especialista Engelux continua a conversa por lá.");
+  await bot("Me passa seu WhatsApp? Eu te mostro tudo aqui, e um especialista Engelux continua a conversa por lá.");
   busy = false; setHeader(); renderDock();
 }
 async function afterContact() { dock.innerHTML = ""; return showResult(); }
@@ -238,8 +257,8 @@ async function choose(r) {
 async function registerInterest() {
   S.step = 8; busy = true; setHeader(); dock.innerHTML = ""; const p = S.chosen;
   enviar("escolha").catch(() => {});
-  await bot("Combinado! Registrei seu interesse no " + p.nome + ".");
-  await bot("Um especialista Engelux vai continuar a conversa no seu WhatsApp já com o que você me contou — não precisa repetir nada.");
+  await bot("Feito! Registrei seu interesse no " + p.nome + ".", 300);
+  await bot("Um especialista Engelux vai te chamar no WhatsApp já sabendo de tudo que você me contou. Não precisa repetir nada.");
   const s = el("div", { class: "summary" });
   [["Escolhido", p.nome], ["Renda", STEPS[1].label(S.a.renda)], ["Aluguel hoje", STEPS[2].label(S.a.aluguel)], ["Moradores", STEPS[3].label(S.a.mora)], ["Região", STEPS[4].label(S.a.regiao)], ["Prioridades", STEPS[5].label(S.a.prios)]].forEach(([k, v]) => { const d = el("div"); const a = el("span"); a.textContent = k; const b = el("b"); b.textContent = v; d.append(a, b); s.appendChild(d); });
   addRow(s); busy = false; setHeader(); updateSide(); renderDock();
@@ -252,8 +271,8 @@ function goTo(i) {
 }
 function replayStatic(k, keep) {
   const st = STEPS[k];
-  const q = { 0: "Pra começar: como posso te chamar?", 1: "Qual é a renda mensal da família?", 2: "E quanto você paga de aluguel por mês hoje?", 3: "Quantas pessoas vão morar no apartamento, contando você?", 4: "Em qual região de São Paulo você quer morar?", 5: "O que mais pesa na sua escolha?" }[k];
-  const b = el("div", { class: "bubble" }); b.textContent = q; b.style.animation = "none"; addRow(b);
+  const q = { 0: "Pra começar: como você gosta de ser chamado?", 1: "Qual é a renda mensal da família?", 2: "E hoje, quanto vai pro aluguel todo mês?", 3: "Quantas pessoas vão morar no apê?", 4: "E em que região de São Paulo você se imagina morando?", 5: "O que mais pesa na sua escolha?" }[k];
+  const b = el("div", { class: "bubble" }); b.textContent = q; b.style.animation = "none"; botRow(b);
   S.a[st.key] = keep[st.key]; if (st.key === "renda") S.a.rendaValor = keep.rendaValor; you(st.label(keep[st.key]), k);
 }
 function restart() { S.a = {}; S.chosen = null; S.step = 0; S.leadId = uid(); log.innerHTML = ""; ask(); }
@@ -330,6 +349,10 @@ $("#fillCamila").addEventListener("click", () => { $("#drawer").hidden = true; S
 $("#back").addEventListener("click", () => { if (busy || S.step === 0) return; goTo(Math.min(S.step, 6) - 1); });
 addEventListener("resize", () => { if (S.step === 7) updateSide(); });
 
-if (EMB.embed) { let started = false; window.SDA_CHAT_START = () => { if (!started) { started = true; ask(); } }; }
+if (EMB.embed) {
+  let started = false; window.SDA_CHAT_START = () => { if (!started) { started = true; ask(); } };
+  /* se o painel já foi aberto antes deste script carregar (ex.: link com #chat), começa agora */
+  const cb = document.getElementById("chatbox"); if (cb && !cb.hidden) window.SDA_CHAT_START();
+}
 else ask();
 })();

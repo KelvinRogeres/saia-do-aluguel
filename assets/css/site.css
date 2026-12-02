@@ -166,15 +166,26 @@ ul,ol{margin:0;padding:0;list-style:none}
 .opcao-ex b{display:block;font-size:15px}
 .opcao-ex span{font-size:13px;color:var(--suave)}
 .conta-nota{font-size:12px;opacity:.75}
+.conta-sim{display:flex;flex-direction:column;gap:8px}
+.conta-ent{display:flex;align-items:center;gap:10px;background:var(--flo-2);border:2px solid var(--pist);border-radius:999px;padding:0 22px;min-height:62px;cursor:text;transition:box-shadow .2s}
+.conta-ent:focus-within{box-shadow:0 0 0 5px rgba(201,229,107,.3)}
+.conta-ent b{font-family:var(--f-tit);font-weight:900;font-size:22px;color:var(--pist)}
+.conta-ent input{flex:1;min-width:0;width:100%;border:0;background:transparent;outline:0;color:var(--off);font-family:var(--f-tit);font-weight:900;font-size:28px;padding:10px 0;font-variant-numeric:tabular-nums}
+.conta-ent input::placeholder{color:rgba(247,244,236,.4)}
+.conta-ent span{font-size:14px;opacity:.8;white-space:nowrap}
+.conta-dica{font-size:26px;transform:rotate(-3deg);transform-origin:left;margin:2px 0 4px 10px;transition:opacity .3s}
+.conta-sua{font-size:15px;line-height:1.5;background:rgba(247,244,236,.08);border-radius:18px;padding:14px 16px;margin-bottom:6px}
 .txt-m{display:none}
 
 /* DÚVIDAS */
 .duvidas{background:var(--branco);padding:112px 0}
 .duv-in{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:64px;align-items:start}
 .duv-txt .pill{margin-bottom:20px}
-.duv-fone{margin-top:24px;font-size:16px;opacity:.9}
-.fone{display:inline-block;margin-top:4px;font-family:var(--f-tit);font-weight:900;font-size:26px;text-decoration:none}
-.fone:hover{text-decoration:underline}
+.duv-cta{margin-top:28px;display:flex;flex-direction:column;align-items:flex-start;gap:16px}
+.duv-lead{font-size:17px;line-height:1.55;max-width:380px}
+.duv-alt{font-size:15px;margin-top:-4px}
+.duv-alt a{color:var(--rosa-link);font-weight:700;text-decoration:none}
+.duv-alt a:hover{text-decoration:underline}
 .mao-duv{font-size:34px;transform:rotate(-3deg);transform-origin:left;margin-top:20px}
 .faq{display:grid;gap:12px}
 .faq-item{border:1.5px solid var(--flo);border-radius:28px;background:var(--branco);transition:background-color .2s}

@@ -10,9 +10,6 @@
 .chatbox .chat-head .t{flex:1;min-width:0}
 .chatbox .chat-head .t b{display:block;font-size:15px}
 .chatbox .chat-head .t span{font-size:12px;color:var(--suave);font-weight:500}
-.chatbox .segs{display:flex;gap:3px}
-.chatbox .segs i{width:10px;height:6px;border-radius:3px;background:var(--linha);transition:background .3s}
-.chatbox .segs i.on{background:var(--flo)}
 .chatbox .log{flex:1;min-height:0;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:8px;scroll-behavior:smooth}
 .chatbox .log::before{content:"";flex:1}
 .chatbox .row{display:flex}
@@ -104,5 +101,16 @@
 }
 @media (prefers-reduced-motion:reduce){.chatbox{transition:none}}
 .chatbox .chat-head .t b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chatbox .segs i{width:7px}
+
 @media (prefers-reduced-motion:reduce){.chatbox .log{scroll-behavior:auto}}
+
+/* persona */
+.chatbox .avatar{position:relative;background:var(--rosa);color:var(--flo);font-family:var(--f-tit);font-weight:900;font-size:17px;line-height:1}
+.chatbox .avatar::after{content:"";position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;background:#2FA866;border:2px solid var(--off)}
+.chatbox .row.bot{align-items:flex-start;gap:8px}
+.chatbox .row .av{width:30px;height:30px;border-radius:50%;background:var(--rosa);color:var(--flo);display:grid;place-items:center;font-family:var(--f-tit);font-weight:900;font-size:13px;line-height:1;flex:none;margin-top:2px;animation:cpop .25s ease-out both}
+.chatbox .row.bot.cont .av{visibility:hidden;animation:none}
+.chatbox .row:not(.you):not(.bot){padding-left:38px}
+.chatbox .note{margin-left:38px}
+.chatbox .row.bot .typing{animation:cpop .2s ease-out both}
+.chatbox #status.dig{color:var(--flo);font-style:italic;font-weight:700}

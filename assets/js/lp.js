@@ -17,6 +17,7 @@
     if (d.length > 7) o = "(" + d.slice(0, 2) + ") " + d.slice(2, 7) + "-" + d.slice(7);
     return o;
   }
+  function imgEmp(id) { return window.SDA_IMG_URL ? window.SDA_IMG_URL(id) : "assets/img/emp/" + id + ".jpg"; }
   function uid() { try { return crypto.randomUUID(); } catch (e) { return "sda-" + Date.now() + "-" + Math.random().toString(16).slice(2); } }
   function reduced() { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; }
 
@@ -100,7 +101,7 @@
       var ops = o.list.map(function (x, i) {
         var sel = x.id === S.escolha;
         return '<label class="op' + (sel ? " sel" : "") + '"><input type="radio" name="' + p + 'escolha" value="' + x.id + '"' + (sel ? " checked" : "") + '>' +
-          '<img src="assets/img/emp/' + x.id + '.jpg" width="64" height="64" alt="">' +
+          '<img src="' + imgEmp(x.id) + '" width="64" height="64" alt="">' +
           '<span class="op-t"><b>' + esc(x.nome) + "</b><span>" + esc(x.bairro) + " · " + D.REG[x.reg] + "</span><span>" + D.dormTxt(x) + " · " + esc(x.status) + "</span></span>" +
           '<span class="op-r" aria-hidden="true"></span></label>';
       }).join("");
@@ -119,16 +120,21 @@
       '<div class="f-barra" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i></div>' +
       '<h2 class="f-tit" tabindex="-1">INTERESSE REGISTRADO</h2>' +
       '<p class="f-desc">' + esc(S.nome.split(" ")[0] || "Tudo certo") + ", um corretor Engelux vai chamar você no WhatsApp " + esc(S.whats) + " com as opções da sua faixa. Ele já recebe sua renda, seu aluguel e sua escolha.</p>" +
-      (esc1 ? '<p class="f-rot">Sua escolha:</p><div class="op sel" style="cursor:default"><img src="assets/img/emp/' + esc1.id + '.jpg" width="64" height="64" alt=""><span class="op-t"><b>' + esc(esc1.nome) + "</b><span>" + esc(esc1.bairro) + " · " + D.REG[esc1.reg] + '</span></span><span class="op-r" aria-hidden="true"></span></div>' : "") +
+      (esc1 ? '<p class="f-rot">Sua escolha:</p><div class="op sel" style="cursor:default"><img src="' + imgEmp(esc1.id) + '" width="64" height="64" alt=""><span class="op-t"><b>' + esc(esc1.nome) + "</b><span>" + esc(esc1.bairro) + " · " + D.REG[esc1.reg] + '</span></span><span class="op-r" aria-hidden="true"></span></div>' : "") +
       (esc1 ? '<a class="btn btn-flo" href="' + esc1.url + '" target="_blank" rel="noopener">Conhecer o ' + esc(esc1.nome.split(" ")[0]) + " no site " + seta() + "</a>" : "") +
       '<p class="f-nota">Fique de olho no WhatsApp. Se preferir, ligue para a Engelux: <a href="' + esc(CFG.TELEFONE_LINK || "#") + '">' + esc(CFG.TELEFONE || "") + "</a>.</p>" +
       '<p class="f-conversar"><a href="#" data-refazer>Refazer a simulação</a></p></div>';
   }
 
+  var passoAnt = null;
+  function ordem(p) { return p === "enviado" ? 4 : p; }
   function render(focoEm) {
+    var ant = passoAnt, mudou = ant !== null && ant !== S.step;
+    passoAnt = S.step;
     slots.forEach(function (s) {
       if (!s) return;
       s.innerHTML = html(s.getAttribute("data-formato"));
+      if (mudou && window.SDA_MOTION) window.SDA_MOTION.passo(s, ordem(S.step) > ordem(ant) ? "prox" : "volta", S.step);
     });
     if (focoEm) {
       var t = focoEm.querySelector(".f-tit");
@@ -136,7 +142,9 @@
       var card = focoEm.querySelector(".form-card");
       if (card && focoEm.id === "form-hero") {
         var r = card.getBoundingClientRect();
-        if (r.top < 0 || r.top > window.innerHeight * 0.6) card.scrollIntoView({ behavior: reduced() ? "auto" : "smooth", block: "start" });
+        var livre = 0, nv = document.getElementById("topo");
+        if (nv && getComputedStyle(nv).position === "sticky") { var nr = nv.getBoundingClientRect(); if (nr.bottom > 0) livre = nr.bottom; }
+        if (r.top < livre + 8 || r.top > window.innerHeight * 0.6) card.scrollIntoView({ behavior: reduced() ? "auto" : "smooth", block: "start" });
       }
     }
   }
@@ -200,7 +208,7 @@
       var t = ev.target, n = t.name;
       if (!n) return;
       if (!S.iniciado) { S.iniciado = true; track("sda_form_start", { formato: slot.getAttribute("data-formato") }); }
-      if (n === "renda" || n === "aluguel") { var f = fmtMoney(t.value); t.value = f; S[n] = f; }
+      if (n === "renda" || n === "aluguel") { var f = fmtMoney(t.value); t.value = f; S[n] = f; if (n === "aluguel" && f) contaAluguel(f, false); }
       else if (n === "whats") { var w = fmtTel(t.value); t.value = w; S.whats = w; }
       else if (n === "nome") { S.nome = t.value; }
       // sincroniza o outro formulário sem perder o foco deste
@@ -209,7 +217,7 @@
     slot.addEventListener("change", function (ev) {
       var t = ev.target;
       if (t.name === "aceite") { S.aceite = t.checked; S.aceiteEm = t.checked ? new Date().toISOString() : null; slots.forEach(function (o) { var i = o && o.querySelector('[name="aceite"]'); if (i) i.checked = t.checked; }); }
-      if (t.type === "radio") { S.escolha = t.value; S.erroEnvio = ""; render(); var i = slot.querySelector('input[value="' + t.value + '"]'); if (i) i.focus(); }
+      if (t.type === "radio") { S.escolha = t.value; S.erroEnvio = ""; render(); if (window.SDA_MOTION) slots.forEach(function (o) { if (o) window.SDA_MOTION.escolha(o); }); var i = slot.querySelector('input[value="' + t.value + '"]'); if (i) i.focus(); }
     });
     slot.addEventListener("click", function (ev) {
       var v = ev.target.closest("[data-voltar]");
@@ -223,12 +231,12 @@
       S.formato = slot.getAttribute("data-formato");
       if (S.step === 1) {
         S.erros = validar1();
-        if (Object.keys(S.erros).length) { render(); focoErro(slot); return; }
+        if (Object.keys(S.erros).length) { render(); focoErro(slot); if (window.SDA_MOTION) window.SDA_MOTION.erro(slot); return; }
         S.step = 2; track("sda_form_step", { step: 1, formato: S.formato, faixa: opcoes().faixa.nome }); render(slot); return;
       }
       if (S.step === 2) {
         S.erros = validar2();
-        if (Object.keys(S.erros).length) { render(); focoErro(slot); return; }
+        if (Object.keys(S.erros).length) { render(); focoErro(slot); if (window.SDA_MOTION) window.SDA_MOTION.erro(slot); return; }
         S.step = 3; track("sda_form_step", { step: 2, formato: S.formato });
         enviar("contato").catch(function () { /* parcial: segue para a etapa 3 e tenta de novo no envio final */ });
         render(slot); return;
@@ -260,13 +268,17 @@
     document.documentElement.style.overflow = "hidden";
     track("sda_modal_open", { cta: cta });
     var t = modal.querySelector(".f-tit"); if (t) t.focus({ preventScroll: true });
-    if (barra) barra.hidden = true;
+    setBarra(false);
   }
+  var saindo = false;
   function fecharModal() {
-    if (!modal) return;
-    if (modal.open) { if (typeof modal.close === "function") modal.close(); else modal.removeAttribute("open"); }
+    if (!modal || !modal.open || saindo) return;
+    var fim = function () { saindo = false; modal.classList.remove("saindo"); if (typeof modal.close === "function") modal.close(); else modal.removeAttribute("open"); };
+    if (reduced()) { fim(); return; }
+    saindo = true; modal.classList.add("saindo"); setTimeout(fim, 190);
   }
   if (modal) {
+    modal.addEventListener("cancel", function (ev) { ev.preventDefault(); fecharModal(); });
     modal.addEventListener("close", function () { document.documentElement.style.overflow = ""; atualizaBarra(); });
     modal.addEventListener("click", function (ev) {
       if (ev.target.closest("[data-fechar]")) { fecharModal(); return; }
@@ -283,7 +295,17 @@
   function atualizaBarra() {
     if (!barra) return;
     var mobile = window.matchMedia("(max-width: 820px)").matches;
-    barra.hidden = !(mobile && !heroVisivel && !finalVisivel && !(modal && modal.open) && !(typeof chatAberto !== "undefined" && chatAberto));
+    var heroNaTela = heroVisivel && !document.documentElement.classList.contains("hero-coberto");
+    setBarra(mobile && !heroNaTela && !finalVisivel && !(modal && modal.open) && !(typeof chatAberto !== "undefined" && chatAberto));
+  }
+  window.SDA_ATUALIZA_BARRA = function () { atualizaBarra(); };
+  function setBarra(v) {
+    if (!barra) return;
+    if (barra.hidden && !v) return;
+    barra.hidden = false;
+    barra.classList.toggle("fora", !v);
+    barra.inert = !v;
+    barra.setAttribute("aria-hidden", String(!v));
   }
   if ("IntersectionObserver" in window) {
     var heroSlot = document.getElementById("form-hero");
@@ -307,7 +329,7 @@
     requestAnimationFrame(function () { requestAnimationFrame(function () { chatbox.classList.add("aberto"); }); });
     if (launch) { launch.classList.add("escondido"); launch.setAttribute("aria-expanded", "true"); }
     if (mobileQ()) document.documentElement.style.overflow = "hidden";
-    if (barra) barra.hidden = true;
+    setBarra(false);
     if (window.SDA_CHAT_START) window.SDA_CHAT_START();
     track("sda_chat_open", { origem: origem || "link" });
     setTimeout(function () { var f = chatbox.querySelector("#dock input, #dock button"); if (f) f.focus({ preventScroll: true }); }, 700);
@@ -348,6 +370,35 @@
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !egDrawer.hidden) fecharEg(); });
   }
 
+  /* ---------- simulador do cartão "seu aluguel no ano" ---------- */
+  var cIn = document.getElementById("conta-aluguel"), cTot = document.querySelector(".conta-total");
+  var cEx = document.querySelector(".conta-ex"), cSua = document.querySelector(".conta-sua"), cDica = document.getElementById("conta-dica");
+  var cMexeu = false, cBate = 0;
+  function contaAluguel(f, doCartao) {
+    if (!cTot) return;
+    cTot.dataset.vivo = "1";
+    var n = Number(digits(f)) || 0;
+    if (!doCartao && cIn) cIn.value = f;
+    cTot.textContent = brl(n * 12);
+    var ex = n === 1800 && !cMexeu;
+    if (cEx) cEx.hidden = !ex;
+    if (cSua) cSua.hidden = ex;
+    if (cDica && cMexeu) cDica.textContent = n === 1800 ? "troque pelo seu valor" : "agora com o seu valor";
+    if (!reduced()) { clearTimeout(cBate); cTot.classList.remove("bate"); void cTot.offsetWidth; cTot.classList.add("bate"); cBate = setTimeout(function () { cTot.classList.remove("bate"); }, 650); }
+  }
+  if (cIn) {
+    cIn.addEventListener("input", function () {
+      var f = fmtMoney(cIn.value); cIn.value = f;
+      if (!cMexeu) { cMexeu = true; track("sda_conta_edit", {}); }
+      S.aluguel = f;
+      slots.forEach(function (o) { var i = o && o.querySelector('[name="aluguel"]'); if (i) i.value = f; });
+      contaAluguel(f, true);
+    });
+    cIn.addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); abrirModal("conta-enter"); } });
+    var cEnt = cIn.closest(".conta-ent");
+    if (cEnt) cEnt.addEventListener("click", function () { cIn.focus(); });
+  }
+
   /* ---------- FAQ ---------- */
   document.querySelectorAll(".faq-item button").forEach(function (b) {
     b.addEventListener("click", function () {
@@ -355,7 +406,7 @@
       var abrir = b.getAttribute("aria-expanded") !== "true";
       b.setAttribute("aria-expanded", String(abrir));
       item.classList.toggle("aberto", abrir);
-      r.hidden = !abrir;
+      if (window.SDA_MOTION) window.SDA_MOTION.faq(r, abrir); else r.hidden = !abrir;
       if (abrir) track("sda_faq_open", { pergunta: b.textContent.trim() });
     });
   });

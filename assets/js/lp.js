@@ -40,7 +40,7 @@
   } catch (e) { UTM = {}; }
 
   /* ---------- estado único do formulário (hero e modal mostram o mesmo) ---------- */
-  var S = { step: 1, renda: "", aluguel: "", nome: "", whats: "", aceite: false, escolha: null, erros: {}, enviando: false, erroEnvio: "", leadId: uid(), iniciado: false, formato: "hero", aceiteEm: null };
+  var S = { step: 1, renda: "", aluguel: "", nome: "", whats: "", aceite: false, escolha: null, erros: {}, enviando: false, erroEnvio: "", leadId: uid(), iniciado: false, formato: "hero", aceiteEm: null, vistos: [], origemInteresse: null };
   var slots = [document.getElementById("form-hero"), document.getElementById("form-modal")];
 
   function valor(campo) { return Number(digits(S[campo]) || 0); }
@@ -85,7 +85,7 @@
     if (S.step === 2) {
       var ea = S.erros.aceite;
       return '<form class="form-card" novalidate data-etapa="2">' + topo(2, true) +
-        '<h2 class="f-tit" tabindex="-1">SEU CONTATO</h2><p class="f-desc">Você vê o resultado na hora, e um corretor Engelux fala com você pelo WhatsApp.</p>' + alerta() +
+        '<h2 class="f-tit" tabindex="-1">SEU CONTATO</h2><p class="f-desc">Você vê o resultado na hora, e um consultor Engelux fala com você pelo WhatsApp.</p>' + alerta() +
         campo(p + "nome", "nome", "Seu nome", "", "Como prefere ser chamado(a)", "text", "given-name") +
         campo(p + "whats", "whats", "WhatsApp", "", "(11) 90000-0000", "tel", "tel-national") +
         '<label class="aceite' + (ea ? " erro" : "") + '"><input type="checkbox" name="aceite"' + (S.aceite ? " checked" : "") + (ea ? ' aria-invalid="true"' : "") + '><span>Aceito a <a href="' + esc(CFG.POLITICA_URL || "#") + '" target="_blank" rel="noopener">Política de Privacidade</a> e o contato da Engelux sobre esta simulação.</span></label>' +
@@ -95,33 +95,33 @@
     }
     if (S.step === 3) {
       var o = opcoes();
-      if (!S.escolha || !o.list.some(function (x) { return x.id === S.escolha; })) S.escolha = o.list.length ? o.list[0].id : null;
       var ano = valor("aluguel") * 12;
-      var ops = o.list.map(function (x, i) {
-        var sel = x.id === S.escolha;
-        return '<label class="op' + (sel ? " sel" : "") + '"><input type="radio" name="' + p + 'escolha" value="' + x.id + '"' + (sel ? " checked" : "") + '>' +
+      var ops = o.list.map(function (x) {
+        var mandando = S.enviando && S.escolha === x.id;
+        return '<div class="op op-emp" role="listitem" data-ver="' + x.id + '">' +
           '<img src="' + imgEmp(x.id) + '" width="64" height="64" alt="">' +
-          '<span class="op-t"><b>' + esc(x.nome) + "</b><span>" + esc(x.bairro) + " · " + D.REG[x.reg] + "</span><span>" + D.dormTxt(x) + " · " + esc(x.status) + "</span></span>" +
-          '<span class="op-r" aria-hidden="true"></span></label>';
+          '<div class="op-t"><b>' + esc(x.nome) + "</b><span>" + esc(x.bairro) + " · " + D.REG[x.reg] + "</span><span>" + D.dormTxt(x) + " · " + esc(x.status) + "</span>" +
+          '<div class="op-acoes"><button type="button" class="op-ver" data-ver="' + x.id + '" aria-label="Ver detalhes do ' + esc(x.nome) + '">Ver detalhes</button>' +
+          '<button type="button" class="op-quero" data-quero="' + x.id + '" data-origem="card"' + (S.enviando ? " disabled" : "") + ' aria-label="Quero este: ' + esc(x.nome) + '">' + (mandando ? "Enviando…" : "Quero este") + "</button></div>" +
+          "</div></div>";
       }).join("");
-      return '<form class="form-card" novalidate data-etapa="3">' + topo(3, true) +
-        '<h2 class="f-tit" tabindex="-1">SUA CHAVE</h2><p class="f-desc">Veja quanto o aluguel leva por ano e o que cabe na sua faixa.</p>' +
+      return '<div class="form-card" data-etapa="3">' + topo(3, true) +
+        '<h2 class="f-tit" tabindex="-1">SUA CHAVE</h2><p class="f-desc">' + (o.list.length > 1 ? "Estes " + o.list.length + " empreendimentos combinam com o seu perfil." : "Este empreendimento combina com o seu perfil.") + " Veja os detalhes e escolha o que mais te interessa.</p>" +
         '<div class="f-conta"><small>Seu aluguel em 1 ano</small><strong>' + brl(ano) + "</strong><span>" + brl(valor("aluguel")) + " × 12 meses, com o valor que você informou</span></div>" +
-        '<fieldset style="border:0;margin:0;padding:0;display:grid;gap:10px"><legend class="f-rot">Da sua faixa, escolha sua chave:</legend><div class="f-opcoes">' + ops + "</div></fieldset>" +
+        '<div class="f-opcoes" role="list">' + ops + "</div>" +
         (o.aviso ? '<p class="f-aviso">' + esc(o.aviso) + "</p>" : "") +
         (S.erroEnvio ? '<p class="f-erroenvio" role="alert">' + esc(S.erroEnvio) + "</p>" : "") +
-        '<button class="btn btn-flo" type="submit"' + (S.enviando ? " disabled" : "") + ">" + (S.enviando ? "Enviando…" : "Quero conhecer esta " + seta()) + "</button>" +
-        '<p class="f-nota">Simulação de referência, sujeita a análise de crédito, condições comerciais e disponibilidade.</p></form>';
+        '<p class="f-nota">A parcela não é igual ao aluguel: ela depende da entrada, do prazo, da análise de crédito e das condições de cada empreendimento.</p></div>';
     }
     // enviado
     var esc1 = D.P.filter(function (x) { return x.id === S.escolha; })[0];
     return '<div class="form-card" data-etapa="enviado"><div class="f-topo"><div class="f-ini"><i class="f-furo" aria-hidden="true"></i></div><p class="f-pronto">pronto!</p></div>' +
       '<div class="f-barra" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i></div>' +
       '<h2 class="f-tit" tabindex="-1">INTERESSE REGISTRADO</h2>' +
-      '<p class="f-desc">' + esc(S.nome.split(" ")[0] || "Tudo certo") + ", um corretor Engelux vai chamar você no WhatsApp " + esc(S.whats) + " com as opções da sua faixa. Ele já recebe sua renda, seu aluguel e sua escolha.</p>" +
-      (esc1 ? '<p class="f-rot">Sua escolha:</p><div class="op sel" style="cursor:default"><img src="' + imgEmp(esc1.id) + '" width="64" height="64" alt=""><span class="op-t"><b>' + esc(esc1.nome) + "</b><span>" + esc(esc1.bairro) + " · " + D.REG[esc1.reg] + '</span></span><span class="op-r" aria-hidden="true"></span></div>' : "") +
-      (esc1 ? '<a class="btn btn-flo" href="' + esc1.url + '" target="_blank" rel="noopener">Conhecer o ' + esc(esc1.nome.split(" ")[0]) + " no site " + seta() + "</a>" : "") +
-      '<p class="f-nota">Fique de olho no WhatsApp: é por lá que o corretor fala com você.</p>' +
+      '<p class="f-desc">' + esc(S.nome.split(" ")[0] || "Tudo certo") + ", recebemos seu interesse" + (esc1 ? " no <b>" + esc(esc1.nome) + "</b>" : "") + ". Um consultor Engelux vai entrar em contato pelo WhatsApp " + esc(S.whats) + " para tirar suas dúvidas e explicar as condições.</p>" +
+      (esc1 ? '<div class="op sel op-fim"><img src="' + imgEmp(esc1.id) + '" width="64" height="64" alt=""><span class="op-t"><b>' + esc(esc1.nome) + "</b><span>" + esc(esc1.bairro) + " · " + D.REG[esc1.reg] + '</span></span><span class="op-r" aria-hidden="true"></span></div>' : "") +
+      '<p class="f-nota">O consultor já recebe sua renda, seu aluguel e o empreendimento que você escolheu. Não precisa repetir nada.</p>' +
+      (esc1 ? '<p class="f-conversar"><a href="#" data-ver="' + esc1.id + '">Ver os detalhes de novo</a></p>' : "") +
       '<p class="f-conversar"><a href="#" data-refazer>Refazer a simulação</a></p></div>';
   }
 
@@ -180,7 +180,11 @@
       aluguel_ano: valor("aluguel") * 12,
       faixa: o.faixa.nome,
       opcoes_exibidas: o.list.map(function (x) { return x.nome; }),
+      opcoes_exibidas_ids: o.list.map(function (x) { return x.id; }),
       empreendimento_escolhido: etapa === "escolha" && esc1 ? esc1.nome : null,
+      empreendimento_id: etapa === "escolha" && esc1 ? esc1.id : null,
+      interesse_origem: etapa === "escolha" ? (S.origemInteresse || null) : null,
+      detalhes_vistos: S.vistos.slice(),
       consentimento_em: S.aceiteEm,
       pagina: location.href.split("#")[0],
       utm: UTM,
@@ -222,11 +226,20 @@
       var v = ev.target.closest("[data-voltar]");
       if (v) { S.step = Math.max(1, S.step - 1); S.erros = {}; S.erroEnvio = ""; render(slot); return; }
       var rf = ev.target.closest("[data-refazer]");
-      if (rf) { ev.preventDefault(); var keep = { nome: S.nome, whats: S.whats, aceite: S.aceite, aceiteEm: S.aceiteEm }; S.step = 1; S.renda = ""; S.aluguel = ""; S.escolha = null; S.erros = {}; S.leadId = uid(); for (var k in keep) S[k] = keep[k]; render(slot); return; }
+      if (rf) { ev.preventDefault(); var keep = { nome: S.nome, whats: S.whats, aceite: S.aceite, aceiteEm: S.aceiteEm }; S.step = 1; S.renda = ""; S.aluguel = ""; S.escolha = null; S.vistos = []; S.origemInteresse = null; S.erros = {}; S.leadId = uid(); for (var k in keep) S[k] = keep[k]; render(slot); return; }
 
     });
-    slot.addEventListener("submit", function (ev) {
-      ev.preventDefault();
+    slot.addEventListener("submit", function (ev) { ev.preventDefault(); processa(slot); });
+    /* Enter e clique no botão não dependem do submit nativo */
+    slot.addEventListener("keydown", function (ev) {
+      var t = ev.target;
+      if (ev.key === "Enter" && t.tagName === "INPUT" && t.type !== "checkbox" && t.type !== "radio" && !ev.isComposing && ev.keyCode !== 229) { ev.preventDefault(); processa(slot); }
+    });
+    slot.addEventListener("click", function (ev) {
+      if (ev.target.closest('button[type="submit"]')) { ev.preventDefault(); processa(slot); }
+    });
+  });
+  function processa(slot) {
       S.formato = slot.getAttribute("data-formato");
       if (S.step === 1) {
         S.erros = validar1();
@@ -240,16 +253,7 @@
         enviar("contato").catch(function () { /* parcial: segue para a etapa 3 e tenta de novo no envio final */ });
         render(slot); return;
       }
-      if (S.step === 3 && !S.enviando) {
-        S.enviando = true; S.erroEnvio = ""; render();
-        enviar("escolha").then(function () {
-          S.enviando = false; S.step = "enviado"; track("sda_form_step", { step: 3, formato: S.formato }); render(slot);
-        }).catch(function () {
-          S.enviando = false; S.erroEnvio = "Não conseguimos enviar agora. Confira sua conexão e tente de novo."; render(slot);
-        });
-      }
-    });
-  });
+  }
   function focoErro(slot) {
     var i = slot.querySelector('[aria-invalid="true"]');
     if (i) i.focus();
@@ -368,6 +372,90 @@
     egDrawer.querySelector("[data-eg-fechar]").addEventListener("click", fecharEg);
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !egDrawer.hidden) fecharEg(); });
   }
+
+  /* ---------- empreendimento: detalhes em modal + "Quero este" ---------- */
+  var emp = document.getElementById("emp-modal"), empIn = document.getElementById("emp-conteudo"), empAtual = null, empGatilho = null;
+  function slotAtivo() { return slots.filter(function (o) { return o && o.getAttribute("data-formato") === S.formato; })[0] || slots[0]; }
+  function custosTxt(x) {
+    return x.pronto
+      ? "Além das parcelas do financiamento, a compra costuma envolver entrada e custos de escritura e registro. Os valores variam e o consultor explica tudo antes de qualquer decisão."
+      : "Por ser um imóvel " + (x.status === "Lançamento" ? "em lançamento" : "em construção") + ", além das parcelas do financiamento a compra costuma envolver entrada, pagamentos durante a obra e custos de escritura e registro. Os valores variam por empreendimento e o consultor explica tudo antes de qualquer decisão.";
+  }
+  function empHtml(x) {
+    var o = opcoes(), fatos = [];
+    fatos.push(["Plantas", D.dormTxt(x) + (x.suite ? ", com suíte" : "")]);
+    fatos.push(["Fase da obra", x.status]);
+    fatos.push(["Localização", x.bairro + " · " + D.REG[x.reg]]);
+    if (x.metro) fatos.push(["Metrô", x.metro]);
+    if (x.vaga) fatos.push(["Vaga", "Unidades com vaga de garagem"]);
+    if (x.lazer) fatos.push(["Lazer", "Área de lazer no condomínio"]);
+    var selos = (x.selos || []).filter(function (s) { return s !== "MERCADO"; }).map(function (s) { return s === "HIS2" ? "HIS-2" : s; });
+    if (selos.length) fatos.push(["Faixas de renda", selos.join(" e ")]);
+    var porque = o.aviso ? esc(o.aviso) : "Combina com a faixa de renda que você informou" + (o.faixa.nome !== "sem selo" ? " (" + esc(o.faixa.nome) + ")" : "") + ".";
+    var mandando = S.enviando && S.escolha === x.id;
+    return '<button class="emp-fechar" type="button" data-fechar-emp aria-label="Fechar detalhes"><svg class="ic"><use href="#i-x"/></svg></button>' +
+      '<div class="emp-topo"><img class="emp-foto" src="' + imgEmp(x.id) + '" width="318" height="188" alt="Imagem ilustrativa do ' + esc(x.nome) + '">' +
+      '<div class="emp-cab"><span class="emp-status">' + esc(x.status) + '</span><h2 class="emp-nome" id="emp-tit">' + esc(x.nome) + '</h2><p class="emp-loc">' + esc(x.bairro) + " · " + D.REG[x.reg] + "</p></div></div>" +
+      '<p class="emp-porque">' + porque + "</p>" +
+      '<dl class="emp-fatos">' + fatos.map(function (f) { return "<div><dt>" + f[0] + "</dt><dd>" + esc(f[1]) + "</dd></div>"; }).join("") + "</dl>" +
+      '<div class="emp-custos"><b>Além da parcela</b><p>' + custosTxt(x) + "</p></div>" +
+      (S.erroEnvio && S.escolha === x.id ? '<p class="f-erroenvio" role="alert">' + esc(S.erroEnvio) + "</p>" : "") +
+      '<div class="emp-acoes">' + (S.step === "enviado"
+        ? '<p class="emp-ok">' + (S.escolha === x.id ? "Interesse registrado neste empreendimento. O consultor já está com os seus dados." : "Seu interesse já foi registrado. Para trocar de opção, fale com o consultor pelo WhatsApp.") + "</p>"
+        : '<button class="btn btn-flo" type="button" data-quero="' + x.id + '" data-origem="modal"' + (S.enviando ? " disabled" : "") + ">" + (mandando ? "Enviando…" : "Quero este " + seta()) + "</button>") +
+      '</div>' +
+      '<p class="f-nota">Imagem ilustrativa. Informações do site da Engelux, sujeitas a alteração.</p>';
+  }
+  function abrirEmp(id, gatilho) {
+    var x = D.P.filter(function (p) { return p.id === id; })[0];
+    if (!x || !emp) return;
+    empAtual = id; empGatilho = gatilho || null;
+    if (S.vistos.indexOf(id) < 0) S.vistos.push(id);
+    track("sda_emp_detalhes", { empreendimento: x.nome, empreendimento_id: id });
+    empIn.innerHTML = empHtml(x);
+    if (typeof emp.showModal === "function") { if (!emp.open) emp.showModal(); } else emp.setAttribute("open", "");
+    empIn.scrollTop = 0; emp.scrollTop = 0;
+    var t = document.getElementById("emp-tit"); if (t) { t.setAttribute("tabindex", "-1"); t.focus({ preventScroll: true }); }
+  }
+  var empSaindo = false;
+  function fecharEmp(depois) {
+    if (!emp || !emp.open || empSaindo) { if (depois) depois(); return; }
+    var fim = function () {
+      empSaindo = false; emp.classList.remove("saindo"); if (typeof emp.close === "function") emp.close(); else emp.removeAttribute("open");
+      empAtual = null;
+      if (depois) depois(); else if (empGatilho && document.contains(empGatilho)) empGatilho.focus({ preventScroll: true });
+    };
+    if (reduced()) { fim(); return; }
+    empSaindo = true; emp.classList.add("saindo"); setTimeout(fim, 190);
+  }
+  function querer(id, origem) {
+    if (S.enviando || S.step !== 3) return;
+    var x = D.P.filter(function (p) { return p.id === id; })[0]; if (!x) return;
+    S.escolha = id; S.origemInteresse = origem; S.enviando = true; S.erroEnvio = "";
+    track("sda_interesse", { empreendimento: x.nome, empreendimento_id: id, origem: origem });
+    render(); if (emp && emp.open && empAtual === id) empIn.innerHTML = empHtml(x);
+    enviar("escolha").then(function () {
+      S.enviando = false; S.step = "enviado";
+      track("sda_form_step", { step: 3, formato: S.formato, empreendimento_id: id });
+      fecharEmp(function () { render(slotAtivo()); });
+    }).catch(function () {
+      S.enviando = false; S.erroEnvio = "Não conseguimos enviar agora. Confira sua conexão e tente de novo.";
+      render(); if (emp && emp.open && empAtual === id) empIn.innerHTML = empHtml(x);
+    });
+  }
+  document.addEventListener("click", function (ev) {
+    var q = ev.target.closest("[data-quero]");
+    if (q) { ev.preventDefault(); querer(q.getAttribute("data-quero"), q.getAttribute("data-origem") || "card"); return; }
+    if (ev.target.closest("[data-fechar-emp]")) { fecharEmp(); return; }
+    if (emp && ev.target === emp) { fecharEmp(); return; }
+    var v = ev.target.closest("[data-ver]");
+    if (v && !ev.target.closest("a[target]")) {
+      ev.preventDefault();
+      var foco = v.matches("button, a") ? v : v.querySelector(".op-ver");
+      abrirEmp(v.getAttribute("data-ver"), foco);
+    }
+  });
+  if (emp) emp.addEventListener("cancel", function (ev) { ev.preventDefault(); fecharEmp(); });
 
   /* ---------- simulador do cartão "seu aluguel no ano" ---------- */
   var cIn = document.getElementById("conta-aluguel"), cTot = document.querySelector(".conta-total");

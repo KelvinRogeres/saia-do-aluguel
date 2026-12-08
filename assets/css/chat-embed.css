@@ -114,3 +114,7 @@
 .chatbox .note{margin-left:38px}
 .chatbox .row.bot .typing{animation:cpop .2s ease-out both}
 .chatbox #status.dig{color:var(--flo);font-style:italic;font-weight:700}
+
+.chatbox .send{transition:opacity .2s,transform .15s,background-color .15s}
+.chatbox .send.vazio{opacity:.45}
+.chatbox .send:not(.vazio):active{transform:scale(.92)}

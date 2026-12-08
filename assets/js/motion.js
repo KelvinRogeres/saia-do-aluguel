@@ -238,7 +238,7 @@
     }, { threshold: 0.6 }).observe(total);
   }
 
-  /* dúvidas: depois da leitura, o botão do corretor chama */
+  /* dúvidas: depois da leitura, o botão do consultor chama */
   var btnDuv = $(".duv-cta .btn");
   if (btnDuv) {
     new IntersectionObserver(function (es, o) {

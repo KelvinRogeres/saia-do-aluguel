@@ -172,3 +172,7 @@ pre{background:var(--flo);color:var(--off);border-radius:16px;padding:16px;overf
 .note{margin-left:38px}
 .row.bot .typing{animation:pop .2s ease-out both}
 #status.dig{color:var(--flo);font-style:italic;font-weight:700}
+
+.send{transition:opacity .2s,transform .15s,background-color .15s}
+.send.vazio{opacity:.45}
+.send:not(.vazio):active{transform:scale(.92)}

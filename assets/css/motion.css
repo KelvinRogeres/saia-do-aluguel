@@ -157,3 +157,12 @@
   .nav{transition:none}
 }
 #principal{background:var(--rod)}
+
+/* modal do empreendimento */
+.emp-modal[open],.emp-modal[open]::backdrop{animation:mfade .25s ease-out}
+.emp-modal[open] .emp-in{animation:sobeM .5s var(--e-mola) backwards}
+.emp-modal.saindo,.emp-modal.saindo::backdrop{animation:msai .2s ease-in forwards}
+.form-card.ent-prox .op-emp{animation:sobe .5s var(--e-out) backwards}
+.form-card.ent-prox .op-emp:nth-child(1){animation-delay:.22s}
+.form-card.ent-prox .op-emp:nth-child(2){animation-delay:.3s}
+.form-card.ent-prox .op-emp:nth-child(3){animation-delay:.38s}

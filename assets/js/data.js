@@ -34,12 +34,12 @@ window.SDA_DATA = (function () {
   // Empreendimentos com unidades compatíveis com a faixa.
   function elegiveis(faixaId) {
     if (faixaId === "f1") {
-      // Não há unidades HIS-1 publicadas: mostramos as de menor preço e o corretor confirma.
-      return { list: P.filter(function (p) { return p.id === "aura" || p.id === "liber"; }), aviso: "Na sua faixa, um corretor confirma o enquadramento destas opções." };
+      // Não há unidades HIS-1 publicadas: mostramos as de menor preço e o consultor confirma.
+      return { list: P.filter(function (p) { return p.id === "aura" || p.id === "liber"; }), aviso: "Na sua faixa, um consultor confirma o enquadramento destas opções." };
     }
     const selo = FAIXAS.find(function (f) { return f.id === faixaId; }).selo;
     const list = P.filter(function (p) { return p.selos.indexOf(selo) >= 0; });
-    const aviso = faixaId === "f4" ? "Acima de R$ 16,2 mil, as unidades HIS e HMP não se aplicam. Um corretor apresenta as demais opções." : null;
+    const aviso = faixaId === "f4" ? "Acima de R$ 16,2 mil, as unidades HIS e HMP não se aplicam. Um consultor apresenta as demais opções." : null;
     return { list: list, aviso: aviso };
   }
 

@@ -66,7 +66,7 @@ let busy = false;
 const TESTE = !EMB.embed && new URLSearchParams(location.search).get("teste") === "1";
 if (TESTE && $("#openTest")) $("#openTest").hidden = false;
 
-function scrollEnd() { log.scrollTop = log.scrollHeight; }
+function scrollEnd() { const suave = !matchMedia("(prefers-reduced-motion: reduce)").matches; if (log.scrollTo) log.scrollTo({ top: log.scrollHeight, behavior: suave ? "smooth" : "auto" }); else log.scrollTop = log.scrollHeight; }
 function el(tag, attrs = {}, html = "") { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (html) e.innerHTML = html; return e; }
 function addRow(node, cls = "") { const r = el("div", { class: "row " + cls }); r.appendChild(node); log.appendChild(r); scrollEnd(); r.querySelectorAll("img").forEach(i => { if (!i.complete) i.addEventListener("load", scrollEnd, { once: true }); }); return r; }
 /* persona: assistente virtual (nunca se passa por corretor) */
@@ -117,8 +117,8 @@ const STEPS = [
     label: v => S.a.rendaValor ? brl(S.a.rendaValor) : FAIXAS.find(f => f.id === v).label,
     after: async () => {
       const n = D.elegiveis(S.a.renda).list.length;
-      if (S.a.renda === "f1") await bot("Olha, nessa faixa eu não encontrei unidades HIS-1 no portfólio publicado hoje. Mas vou te mostrar as opções de menor preço, e um especialista confirma as condições para a sua renda.");
-      else if (S.a.renda === "f4") await bot("Acima de R$ 16,2 mil, as unidades HIS e HMP não se aplicam. Hoje " + n + " empreendimento sem selo pode combinar; o especialista confirma os demais.");
+      if (S.a.renda === "f1") await bot("Olha, nessa faixa eu não encontrei unidades HIS-1 no portfólio publicado hoje. Mas vou te mostrar as opções de menor preço, e um consultor confirma as condições para a sua renda.");
+      else if (S.a.renda === "f4") await bot("Acima de R$ 16,2 mil, as unidades HIS e HMP não se aplicam. Hoje " + n + " empreendimento sem selo pode combinar; o consultor confirma os demais.");
       else await bot("Opa, boa notícia! Nessa faixa, " + n + " empreendimentos Engelux têm unidades que podem ser compatíveis.");
     } },
   { key: "aluguel", ask: async (r) => { await bot("E hoje, quanto vai pro aluguel todo mês?", r ? 0 : 520); }, chips: ALUGUEL.map(x => [x.id, x.label]),
@@ -166,12 +166,29 @@ function renderDock() {
 function composer(ph, type, validate, onSend, extra) {
   const wrap = el("form", { class: "composer", novalidate: "" });
   const inp = el("input", { id: "answer-" + S.step, type: type === "tel" ? "tel" : "text", placeholder: ph, autocomplete: type === "tel" ? "tel-national" : type === "num" ? "off" : "given-name", inputmode: type === "tel" ? "tel" : type === "num" ? "numeric" : "text", "aria-label": ph });
-  const btn = el("button", { class: "send", type: "submit", "aria-label": "Enviar" }, SETA);
+  const btn = el("button", { class: "send", type: "button", "aria-label": "Enviar" }, SETA);
+  inp.setAttribute("enterkeyhint", "send");
   const err = el("div", { class: "err", role: "alert" });
   if (type === "tel") inp.addEventListener("input", () => { const d = inp.value.replace(/\D/g, "").slice(0, 11); let o = d; if (d.length > 2) o = "(" + d.slice(0, 2) + ") " + d.slice(2); if (d.length > 7) o = "(" + d.slice(0, 2) + ") " + d.slice(2, 7) + "-" + d.slice(7); inp.value = o; });
   if (type === "num") inp.addEventListener("input", () => { const d = inp.value.replace(/\D/g, "").slice(0, 7); inp.value = d ? "R$ " + Number(d).toLocaleString("pt-BR") : ""; });
   wrap.append(inp, btn);
-  wrap.addEventListener("submit", e => { e.preventDefault(); const m = validate(inp.value); if (m) { err.textContent = m; inp.setAttribute("aria-invalid", "true"); inp.focus(); return; } onSend(inp.value); });
+  /* envio que não depende do submit nativo (bloqueado em iframes e alguns navegadores de apps) */
+  let enviado = false;
+  const go = () => {
+    if (busy || enviado) return;
+    const m = validate(inp.value);
+    if (m) { err.textContent = m; inp.setAttribute("aria-invalid", "true"); inp.focus(); return; }
+    enviado = true; btn.disabled = true; onSend(inp.value);
+  };
+  const sync = () => {
+    btn.classList.toggle("vazio", !inp.value.trim());
+    if (err.textContent) { err.textContent = ""; inp.removeAttribute("aria-invalid"); }
+  };
+  inp.addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); go(); } });
+  inp.addEventListener("input", sync);
+  btn.addEventListener("click", e => { e.preventDefault(); go(); });
+  wrap.addEventListener("submit", e => { e.preventDefault(); go(); });
+  sync();
   if (extra) dock.appendChild(extra);
   dock.append(wrap, err); setTimeout(() => inp.focus({ preventScroll: true }), 50);
 }
@@ -233,7 +250,7 @@ async function askContact() {
   const R = calcular(S.a); const t = R.top[0]; const full = t && t.atend === t.pedidos;
   await bot("Pronto, " + nomeOk() + "! Encontrei " + (R.top.length === 1 ? "1 opção" : R.top.length + " opções") + " para você" + (full ? " — e uma atende tudo o que você pediu." : ". A que mais combina atende " + t.atend + " de " + t.pedidos + " pontos."));
   addRow(el("div", { class: "teaser" }, '<img alt="" src="' + IMG(t.p.id) + '"><div><b>' + R.top.length + (R.top.length === 1 ? " opção" : " opções") + "</b><span>1 com " + t.atend + " de " + t.pedidos + " pontos</span></div>"));
-  await bot("Me passa seu WhatsApp? Eu te mostro tudo aqui, e um especialista Engelux continua a conversa por lá.");
+  await bot("Me passa seu WhatsApp? Eu te mostro tudo aqui, e um consultor Engelux continua a conversa por lá.");
   busy = false; setHeader(); renderDock();
 }
 async function afterContact() { dock.innerHTML = ""; return showResult(); }
@@ -241,7 +258,7 @@ async function showResult(again = false) {
   S.step = 7; busy = true; setHeader(); dock.innerHTML = "";
   const R = calcular(S.a); S.R = R; const wide = !!side && matchMedia("(min-width: 981px)").matches;
   if (R.aviso) note(R.aviso);
-  if (wide) { await bot((again ? "De volta às opções. " : "") + "Ao lado está o que mais combina com você, " + nomeOk() + ". Toque em \"Quero conhecer este\" para um especialista continuar pelo WhatsApp."); }
+  if (wide) { await bot((again ? "De volta às opções. " : "") + "Ao lado está o que mais combina com você, " + nomeOk() + ". Toque em \"Quero este\" para um consultor continuar pelo WhatsApp."); }
   else {
     await bot("Este é o que mais combina com você, " + nomeOk() + ":"); addRow(mainCard(R.top[0]));
     if (R.top.length > 1) { await bot("Também podem te interessar:", 300); addRow(altsRow(R.top.slice(1))); }
@@ -258,7 +275,7 @@ async function registerInterest() {
   S.step = 8; busy = true; setHeader(); dock.innerHTML = ""; const p = S.chosen;
   enviar("escolha").catch(() => {});
   await bot("Feito! Registrei seu interesse no " + p.nome + ".", 300);
-  await bot("Um especialista Engelux vai te chamar no WhatsApp já sabendo de tudo que você me contou. Não precisa repetir nada.");
+  await bot("Um consultor Engelux vai te chamar no WhatsApp já sabendo de tudo que você me contou. Não precisa repetir nada.");
   const s = el("div", { class: "summary" });
   [["Escolhido", p.nome], ["Renda", STEPS[1].label(S.a.renda)], ["Aluguel hoje", STEPS[2].label(S.a.aluguel)], ["Moradores", STEPS[3].label(S.a.mora)], ["Região", STEPS[4].label(S.a.regiao)], ["Prioridades", STEPS[5].label(S.a.prios)]].forEach(([k, v]) => { const d = el("div"); const a = el("span"); a.textContent = k; const b = el("b"); b.textContent = v; d.append(a, b); s.appendChild(d); });
   addRow(s); busy = false; setHeader(); updateSide(); renderDock();
@@ -285,7 +302,7 @@ function mainCard(r) {
     '<div class="body"><div class="meta">' + REG[r.p.reg] + " · " + esc(r.p.bairro) + " · " + esc(r.p.status) + '</div><h3 class="name">' + esc(r.p.nome) + "</h3>" +
     '<div class="score">Atende ' + r.atend + " de " + r.pedidos + ' pontos que você pediu</div><ul class="crit">' + crit + "</ul>" +
     '<div class="price">Preço: tabela vigente no atendimento</div></div>';
-  const b = el("button", { class: "btn", type: "button" }, "Quero conhecer este " + SETA);
+  const b = el("button", { class: "btn", type: "button" }, "Quero este " + SETA);
   b.addEventListener("click", () => choose(r)); c.querySelector(".body").appendChild(b); return c;
 }
 function altsRow(rs) {
@@ -294,7 +311,7 @@ function altsRow(rs) {
     const a = el("article", { class: "alt" });
     const why = r.crit.slice(1).filter(x => x.s !== "no").reverse().map(x => x.t).slice(0, 2).join(". ") + ".";
     a.innerHTML = '<img src="' + IMG(r.p.id) + '" alt="Imagem ilustrativa do ' + esc(r.p.nome) + '"><div class="b"><div class="meta">' + REG[r.p.reg] + " · " + esc(r.p.bairro) + '</div><div class="n">' + esc(r.p.nome) + '</div><div class="s">Atende ' + r.atend + " de " + r.pedidos + "</div><p>" + esc(why) + "</p></div>";
-    const b = el("button", { type: "button" }); b.textContent = "Quero conhecer este →"; b.addEventListener("click", () => choose(r)); a.querySelector(".b").appendChild(b); w.appendChild(a);
+    const b = el("button", { type: "button" }); b.textContent = "Quero este →"; b.addEventListener("click", () => choose(r)); a.querySelector(".b").appendChild(b); w.appendChild(a);
   });
   return w;
 }
@@ -320,7 +337,7 @@ function sideResult() {
   const R = S.R || calcular(S.a); side.innerHTML = "";
   side.appendChild(el("div", { class: "rtitle" }, "<b>O que mais combina</b><i>com você.</i>"));
   const w = el("div", { class: "rwrap" }); const mc = mainCard(R.top[0]);
-  if (S.step === 8 && S.chosen) { const b = mc.querySelector(".btn"); const mesmo = S.chosen.id === R.top[0].p.id; b.disabled = mesmo; b.innerHTML = mesmo ? "Interesse registrado ✓" : "Quero conhecer este " + SETA; }
+  if (S.step === 8 && S.chosen) { const b = mc.querySelector(".btn"); const mesmo = S.chosen.id === R.top[0].p.id; b.disabled = mesmo; b.innerHTML = mesmo ? "Interesse registrado ✓" : "Quero este " + SETA; }
   w.appendChild(mc); const col = el("div", { class: "rcol" });
   if (R.top.length > 1) { const h = el("h2"); h.textContent = "Também podem te interessar"; col.appendChild(h); col.appendChild(altsRow(R.top.slice(1))); }
   const n = el("div", { class: "rnote" }); n.textContent = "Referência de compatibilidade com o perfil informado. Não é aprovação de crédito nem garantia de compra. Sujeita a análise de crédito, condições comerciais e disponibilidade."; col.appendChild(n);
